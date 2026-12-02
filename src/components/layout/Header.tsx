@@ -1,13 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
+import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
-
-const links = [
-  { href: "/shop", label: "Shop" },
-  { href: "/dove-siamo", label: "Dove siamo" },
-  { href: "/chi-siamo", label: "Chi siamo" },
-];
 
 export function Header() {
   return (
@@ -28,17 +23,7 @@ export function Header() {
           <span className="titolo hidden text-sm sm:block">Mastrosimini</span>
         </Link>
         <div className="flex items-center gap-3">
-          <nav aria-label="Principale">
-            <ul className="flex gap-4 text-xs font-bold uppercase tracking-wide sm:gap-6 sm:text-sm">
-              {links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="py-2 hover:text-oro">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <NavLinks />
           <ThemeToggle />
         </div>
       </div>

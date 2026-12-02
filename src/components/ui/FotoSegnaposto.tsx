@@ -9,17 +9,20 @@ export function Foto({
   segnaposto,
   className,
   ratio = "aspect-[4/5]",
+  posizione = "50% 50%",
 }: {
   src?: string;
   alt: string;
   segnaposto: string;
   className?: string;
   ratio?: string;
+  /** Quale parte della foto resta in vista quando viene ritagliata, es. "50% 60%". */
+  posizione?: string;
 }) {
   if (src) {
     return (
       <div className={clsx("relative overflow-hidden rounded-tag border border-white/10", ratio, className)}>
-        <Image src={src.startsWith("/") ? asset(src) : src} alt={alt} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+        <Image src={src.startsWith("/") ? asset(src) : src} alt={alt} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" style={{ objectPosition: posizione }} />
       </div>
     );
   }

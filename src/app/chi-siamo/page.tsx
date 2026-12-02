@@ -69,7 +69,8 @@ export default function ChiSiamoPage() {
             src={banco}
             alt="Gianfranco e Vanni dietro il banco del mercato"
             segnaposto="Vanni e Gianfranco dietro il banco"
-            ratio="aspect-[4/3] sm:aspect-[16/9]"
+            ratio="aspect-[4/5] sm:aspect-[16/10]"
+            posizione="50% 62%"
           />
           <figcaption className="mt-2 text-sm text-bianco/60">
             Gianfranco e Vanni, dietro il banco.

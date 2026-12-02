@@ -109,3 +109,7 @@ body {
 html[data-annuncio="aperto"] [role="dialog"][aria-label="Cookie"] {
   display: none;
 }
+
+/* Riga che scorre di lato (filtri su telefono) senza barra visibile */
+.senza-barra { scrollbar-width: none; }
+.senza-barra::-webkit-scrollbar { display: none; }

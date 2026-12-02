@@ -24,12 +24,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const auto = descrizioneAuto(p);
   const resto = auto.slice(auto.indexOf(":") + 2);
   // la descrizione scritta a mano è corta: si completa con taglie, prezzo e dove trovarlo
-  const descrizione = p.description && p.description !== auto ? `${p.description} ${resto.charAt(0).toUpperCase()}${resto.slice(1)}` : auto;
+  const descrizione =
+    p.description && p.description !== auto
+      ? `${p.description} ${resto.charAt(0).toUpperCase()}${resto.slice(1)}`
+      : auto;
   const foto = p.images.filter((i) => !i.startsWith("placeholder:"));
   return {
     title: `${p.title} a ${p.price}€`,
     description: descrizione,
-    openGraph: { title: p.title, description: descrizione, type: "website", ...(foto[0] && { images: [{ url: foto[0] }] }) },
+    openGraph: {
+      title: p.title,
+      description: descrizione,
+      type: "website",
+      ...(foto[0] && { images: [{ url: foto[0] }] }),
+    },
   };
 }
 
@@ -41,9 +49,16 @@ export default async function ProductPage({ params }: Props) {
   const èSotto = p.category === "pantaloni" || p.category === "jeans";
   const wantPants = !èSotto;
   const tutti = await getProducts();
-  const matches = tutti.filter(
-    (x) => x.slug !== p.slug && !isSoldOut(x) && (wantPants ? ["pantaloni", "jeans"].includes(x.category) : ["felpa", "camicia", "maglia", "cardigan"].includes(x.category)),
-  ).slice(0, 4);
+  const matches = tutti
+    .filter(
+      (x) =>
+        x.slug !== p.slug &&
+        !isSoldOut(x) &&
+        (wantPants
+          ? ["pantaloni", "jeans"].includes(x.category)
+          : ["felpa", "camicia", "maglia", "cardigan"].includes(x.category)),
+    )
+    .slice(0, 4);
 
   // Dati strutturati "Prodotto" solo per i capi veri (con foto vere): niente dati finti per Google.
   const foto = p.images.filter((i) => !i.startsWith("placeholder:"));
@@ -74,7 +89,9 @@ export default async function ProductPage({ params }: Props) {
             priceCurrency: "EUR",
             price: p.price,
             itemCondition: "https://schema.org/NewCondition",
-            availability: isSoldOut(p) ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+            availability: isSoldOut(p)
+              ? "https://schema.org/SoldOut"
+              : "https://schema.org/InStock",
             url: `${SITE_URL}/shop/${p.slug}/`,
             seller: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
           },
@@ -92,19 +109,33 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(briciole) }} />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(briciole) }}
+      />
       <nav aria-label="Percorso" className="mb-4 text-sm text-bianco/70">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link href="/" className="hover:text-oro">Home</Link>
+            <Link href="/" className="hover:text-oro">
+              Home
+            </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href="/shop/" className="hover:text-oro">Cosa c&apos;è nel furgone</Link>
+            <Link href="/shop/" className="hover:text-oro">
+              Cosa c&apos;è nel furgone
+            </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="text-bianco">{p.title}</li>
+          <li aria-current="page" className="text-bianco">
+            {p.title}
+          </li>
         </ol>
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
@@ -115,18 +146,28 @@ export default async function ProductPage({ params }: Props) {
         <div>
           <PlateBadge>{CATEGORY_LABEL[p.category]}</PlateBadge>
           <h1 className="titolo mt-3 text-3xl sm:text-5xl">{p.title}</h1>
-          {p.isExample && <p className="mt-2 text-xs font-bold uppercase text-oro">Prodotto di esempio</p>}
+          {p.isExample && (
+            <p className="mt-2 text-xs font-bold uppercase text-oro">Prodotto di esempio</p>
+          )}
           <LiveStato id={p.id} venduto={<p className="mt-3 font-semibold">Venduto</p>}>
             <p className="mt-3 font-semibold">
-              {isSoldOut(p) ? "Venduto" : isLastPiece(p) ? "Ultimo pezzo" : isUnique(p) ? "Pezzo unico: quando lo trovi, è tuo. Domani chissà." : `Disponibili: ${p.stock}`}
+              {isSoldOut(p)
+                ? "Venduto"
+                : isLastPiece(p)
+                  ? "Ultimo pezzo"
+                  : isUnique(p)
+                    ? "Pezzo unico: quando lo trovi, è tuo. Domani chissà."
+                    : `Disponibili: ${p.stock}`}
             </p>
           </LiveStato>
-          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-bianco/60">Taglia</dt>
-            <dd className="font-semibold">{p.sizes.join(" / ")}</dd>
+          <dl className="mt-6 divide-y divide-white/10 border-y border-white/10 text-sm">
+            <div className="flex justify-between gap-4 py-3">
+              <dt className="text-bianco/70">Taglia</dt>
+              <dd className="font-semibold">{p.sizes.join(" / ")}</dd>
+            </div>
             {Object.entries(p.measurements).map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="capitalize text-bianco/60">{k}</dt>
+              <div key={k} className="flex justify-between gap-4 py-3">
+                <dt className="capitalize text-bianco/70">{k}</dt>
                 <dd className="font-semibold">{v} cm</dd>
               </div>
             ))}
@@ -147,10 +188,14 @@ export default async function ProductPage({ params }: Props) {
       </div>
       {matches.length > 0 && (
         <section className="mt-14" aria-labelledby="abbina">
-          <h2 id="abbina" className="titolo text-2xl">Abbinalo con</h2>
+          <h2 id="abbina" className="titolo text-2xl">
+            Abbinalo con
+          </h2>
           <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             {matches.map((m) => (
-              <li key={m.id}><ProductCard product={m} /></li>
+              <li key={m.id}>
+                <ProductCard product={m} />
+              </li>
             ))}
           </ul>
         </section>
