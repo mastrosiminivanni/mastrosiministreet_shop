@@ -31,17 +31,24 @@ const urlFoto = (percorso: string) =>
   `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_FOTO}/${percorso}`;
 const piccola = (percorso: string) => percorso.replace(/(\.\w+)$/, "-s$1");
 
+/** Nel pannello "Tutte le taglie" si scrive come taglia: nel sito diventa l'etichetta, non una taglia da filtrare. */
+const TUTTE = /^tutte( le taglie)?$/i;
+
 function daRiga(r: Riga): Product {
+  const tutteLeTaglie = r.sizes.some((s) => TUTTE.test(s.trim()));
+  const sizes = tutteLeTaglie ? [] : r.sizes;
   return {
     id: r.id,
     slug: r.slug,
     title: r.title,
-    description: r.description?.trim() || descrizioneAuto({ title: r.title, price: r.price, sizes: r.sizes }),
+    description:
+      r.description?.trim() || descrizioneAuto({ title: r.title, price: r.price, sizes, tutteLeTaglie }),
     category: (CATEGORIE as string[]).includes(r.category ?? "")
       ? (r.category as Category)
       : "altro",
     price: r.price,
-    sizes: r.sizes,
+    sizes,
+    tutteLeTaglie,
     measurements: r.measurements ?? {},
     images: r.images.map(urlFoto),
     thumbs: r.images.map((p) => urlFoto(piccola(p))),
