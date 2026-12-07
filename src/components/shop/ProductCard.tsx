@@ -1,6 +1,6 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { isLastPiece, isSoldOut, type Product } from "@/data/products";
+import { etichettaTaglie, isLastPiece, isSoldOut, type Product } from "@/data/products";
 import { ProductImage } from "./ProductImage";
 
 const etichetta = "rounded-tag bg-nero/90 px-2 py-1 text-xs font-semibold";
@@ -8,11 +8,13 @@ const etichetta = "rounded-tag bg-nero/90 px-2 py-1 text-xs font-semibold";
 /** Card del catalogo: la foto sta da sola, nome, taglia e prezzo stanno sotto, come su un cartellino. */
 export function ProductCard({ product }: { product: Product }) {
   const sold = isSoldOut(product);
-  const stato = isLastPiece(product)
-    ? "Ultimo pezzo"
-    : product.stock === 1
-      ? "Pezzo unico"
-      : "Pochi pezzi";
+  const stato = product.tutteLeTaglie
+    ? "Tutte le taglie"
+    : isLastPiece(product)
+      ? "Ultimo pezzo"
+      : product.stock === 1
+        ? "Pezzo unico"
+        : "Pochi pezzi";
 
   return (
     <Link href={`/shop/${product.slug}`} className="group block">
@@ -43,7 +45,7 @@ export function ProductCard({ product }: { product: Product }) {
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-oro">
             {product.title}
           </h3>
-          <p className="mt-1 text-xs text-bianco/70">Taglia {product.sizes.join(" / ")}</p>
+          <p className="mt-1 text-xs text-bianco/70">{product.tutteLeTaglie ? "Tutte le taglie" : `Taglia ${etichettaTaglie(product)}`}</p>
         </div>
         <p
           className={clsx(

@@ -21,8 +21,17 @@ const elenco = (v: string[]) => (v.length > 1 ? `${v.slice(0, -1).join(", ")} e 
  * Descrizione scritta dal sistema quando non ne hai messa una tua: nome del capo, taglie, prezzo, "nuovo", dove trovarlo.
  * Serve a Google e alle anteprime sui social; una descrizione scritta a mano nel pannello ha sempre la precedenza.
  */
-export function descrizioneAuto(c: { title: string; price: number; sizes: string[] }): string {
-  const taglie = c.sizes.length ? `, taglie ${elenco(c.sizes)}` : "";
+export function descrizioneAuto(c: {
+  title: string;
+  price: number;
+  sizes: string[];
+  tutteLeTaglie?: boolean;
+}): string {
+  const taglie = c.tutteLeTaglie
+    ? ", in tutte le taglie"
+    : c.sizes.length
+      ? `, taglie ${elenco(c.sizes)}`
+      : "";
   const paesi = elenco(MARKETS.map((m) => m.town));
-  return `${c.title}: capo nuovo${taglie}, a ${c.price}€. Pezzo unico di ${SITE_NAME}, il furgone che ogni giorno è in un mercato diverso della Puglia (${paesi}). Passa a trovarci o scrivici su Instagram per prenotarlo.`;
+  return `${c.title}: capo nuovo${taglie}, a ${c.price}€. ${c.tutteLeTaglie ? "Lo trovi da" : "Pezzo unico di"} ${SITE_NAME}, il furgone che ogni giorno è in un mercato diverso della Puglia (${paesi}). Passa a trovarci o scrivici su Instagram per prenotarlo.`;
 }

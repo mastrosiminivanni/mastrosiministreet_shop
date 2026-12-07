@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { CATEGORY_LABEL, isSoldOut, type Category, type Product } from "@/data/products";
+import { CATEGORY_LABEL, haTaglia, isSoldOut, type Category, type Product } from "@/data/products";
 import { conStatoLive, useCapiLive } from "@/lib/capiLive";
 import { ProductCard } from "./ProductCard";
 
@@ -59,7 +59,7 @@ export function ShopBrowser({ products: staticiProdotti }: { products: Product[]
     const out = products.filter(
       (p) =>
         (!category || p.category === category) &&
-        (!size || p.sizes.includes(size)) &&
+        (!size || haTaglia(p, size)) &&
         (!maxPrice || p.price <= maxPrice) &&
         (!onlyAvailable || !isSoldOut(p)),
     );

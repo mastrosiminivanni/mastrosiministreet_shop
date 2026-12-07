@@ -1,6 +1,7 @@
 import { get } from "node:https";
 import { cache } from "react";
 import { VINTED_URL } from "@/data/markets";
+import { CAPI_VINTED } from "@/data/capi-vinted";
 import { SAMPLE_PRODUCTS, type Category, type Product } from "@/data/products";
 import { descrizioneAuto } from "@/lib/seo-capo";
 import { BUCKET_FOTO, SUPABASE_ANON_KEY, SUPABASE_URL, supabaseConfigurato } from "@/lib/supabase";
@@ -93,8 +94,21 @@ async function leggiJson<T>(indirizzo: string, intestazioni: Record<string, stri
  * se non ce n'è nemmeno uno mostra i capi di esempio. Se Supabase non risponde la costruzione si ferma: meglio
  * nessuna pubblicazione che un sito con i capi finti per errore.
  */
+/** Numero dell'annuncio Vinted, per riconoscere lo stesso capo tra pannello e file. */
+const numeroVinted = (url?: string) => url?.match(/items\/(\d+)/)?.[1];
+
+/** Aggiunge ai capi del pannello quelli di src/data/capi-vinted.ts (senza doppioni), dal più nuovo. */
+function conCapiVinted(dalPannello: Product[]): Product[] {
+  const giàPresenti = new Set(dalPannello.map((p) => numeroVinted(p.vintedUrl)).filter(Boolean));
+  const slugUsati = new Set(dalPannello.map((p) => p.slug));
+  const nuovi = CAPI_VINTED.filter(
+    (p) => !giàPresenti.has(numeroVinted(p.vintedUrl)) && !slugUsati.has(p.slug),
+  );
+  return [...nuovi, ...dalPannello].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export const getProducts = cache(async (): Promise<Product[]> => {
-  if (!supabaseConfigurato) return SAMPLE_PRODUCTS;
+  if (!supabaseConfigurato) return CAPI_VINTED.length ? conCapiVinted([]) : SAMPLE_PRODUCTS;
   const righe = await leggiJson<Riga[]>(
     `${SUPABASE_URL}/rest/v1/products?select=*&status=in.(published,sold)&order=created_at.desc`,
     {
@@ -102,7 +116,8 @@ export const getProducts = cache(async (): Promise<Product[]> => {
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
   );
-  return righe.length ? righe.map(daRiga) : SAMPLE_PRODUCTS;
+  const tutti = conCapiVinted(righe.map(daRiga));
+  return tutti.length ? tutti : SAMPLE_PRODUCTS;
 });
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {

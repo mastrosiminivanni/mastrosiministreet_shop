@@ -20,12 +20,16 @@ export async function GET() {
       category: p.category,
       price_eur: p.price,
       sizes: p.sizes,
+      all_sizes: Boolean(p.tutteLeTaglie),
       available: !isSoldOut(p),
       pieces_left: p.stock,
       unique_piece: isUnique(p),
       example: p.isExample,
       url: `${SITE_URL}/shop/${p.slug}/`,
-      image: p.images.find((i) => i.startsWith("http")) ?? null,
+      image: (() => {
+        const f = p.images.find((i) => i.startsWith("http") || i.startsWith("/"));
+        return f ? (f.startsWith("/") ? `${SITE_URL}${f}` : f) : null;
+      })(),
       vinted_url: p.vintedUrl ?? null,
     })),
   };

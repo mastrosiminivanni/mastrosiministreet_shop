@@ -8,7 +8,7 @@ import { PriceBadge } from "@/components/ui/PriceBadge";
 import { ProductActions } from "@/components/shop/ProductActions";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductGallery } from "@/components/shop/ProductGallery";
-import { CATEGORY_LABEL, isLastPiece, isSoldOut, isUnique } from "@/data/products";
+import { CATEGORY_LABEL, etichettaTaglie, isLastPiece, isSoldOut, isUnique } from "@/data/products";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 
@@ -68,13 +68,13 @@ export default async function ProductPage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": "Product",
           name: p.title,
-          description: p.description ?? `${p.title}, taglia ${p.sizes.join(" / ")}.`,
+          description: p.description ?? `${p.title}, ${p.tutteLeTaglie ? "tutte le taglie" : `taglia ${etichettaTaglie(p)}`}.`,
           image: foto.map((f) => (f.startsWith("http") ? f : `${SITE_URL}${f}`)),
           sku: p.id,
           url: `${SITE_URL}/shop/${p.slug}/`,
           brand: { "@type": "Brand", name: SITE_NAME },
           category: CATEGORY_LABEL[p.category],
-          size: p.sizes.join(" / "),
+          size: etichettaTaglie(p),
           audience: { "@type": "PeopleAudience", suggestedGender: "male" },
           ...(Object.keys(p.measurements).length > 0 && {
             additionalProperty: Object.entries(p.measurements).map(([k, v]) => ({
@@ -149,7 +149,7 @@ export default async function ProductPage({ params }: Props) {
           {p.isExample && (
             <p className="mt-2 text-xs font-bold uppercase text-oro">Prodotto di esempio</p>
           )}
-          <LiveStato id={p.id} venduto={<p className="mt-3 font-semibold">Venduto</p>}>
+          <LiveStato id={p.id} daFile={p.daFile} venduto={<p className="mt-3 font-semibold">Venduto</p>}>
             <p className="mt-3 font-semibold">
               {isSoldOut(p)
                 ? "Venduto"
@@ -157,13 +157,15 @@ export default async function ProductPage({ params }: Props) {
                   ? "Ultimo pezzo"
                   : isUnique(p)
                     ? "Pezzo unico: quando lo trovi, è tuo. Domani chissà."
-                    : `Disponibili: ${p.stock}`}
+                    : p.tutteLeTaglie
+                      ? "Disponibile in tutte le taglie."
+                      : `Disponibili: ${p.stock}`}
             </p>
           </LiveStato>
           <dl className="mt-6 divide-y divide-white/10 border-y border-white/10 text-sm">
             <div className="flex justify-between gap-4 py-3">
               <dt className="text-bianco/70">Taglia</dt>
-              <dd className="font-semibold">{p.sizes.join(" / ")}</dd>
+              <dd className="font-semibold">{etichettaTaglie(p)}</dd>
             </div>
             {Object.entries(p.measurements).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 py-3">
@@ -175,6 +177,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="mt-6">
             <LiveStato
               id={p.id}
+              daFile={p.daFile}
               venduto={
                 <p className="rounded-tag border border-white/20 p-4 font-semibold">
                   Venduto: ti è scappato! Guarda gli altri capi nel furgone.
