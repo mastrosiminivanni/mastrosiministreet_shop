@@ -34,6 +34,10 @@ export type Product = {
   vintedUrl?: string;
   /** ultima modifica (per la sitemap) */
   updatedAt?: string;
+  /** Capo scritto in src/data/capi-vinted.ts e non nel pannello: lo stato "venduto" del pannello non lo riguarda. */
+  daFile?: boolean;
+  /** Il capo c'è in tutte le taglie: nel sito si legge "Tutte le taglie" al posto dell'elenco (e `sizes` resta vuoto). */
+  tutteLeTaglie?: boolean;
 };
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -88,5 +92,11 @@ export const SAMPLE_PRODUCTS: Product[] = [
 ];
 
 export const isSoldOut = (x: Product) => x.stock <= 0;
-export const isUnique = (x: Product) => x.stock === 1 && (x.initialStock ?? 1) === 1;
-export const isLastPiece = (x: Product) => x.stock === 1 && (x.initialStock ?? 1) > 1;
+export const isUnique = (x: Product) => !x.tutteLeTaglie && x.stock === 1 && (x.initialStock ?? 1) === 1;
+export const isLastPiece = (x: Product) => !x.tutteLeTaglie && x.stock === 1 && (x.initialStock ?? 1) > 1;
+/** "M / L", oppure "Tutte le taglie". */
+export const etichettaTaglie = (x: Pick<Product, "sizes" | "tutteLeTaglie">) =>
+  x.tutteLeTaglie ? "Tutte le taglie" : x.sizes.join(" / ");
+/** Il capo va bene per chi cerca questa taglia? */
+export const haTaglia = (x: Pick<Product, "sizes" | "tutteLeTaglie">, taglia: string) =>
+  Boolean(x.tutteLeTaglie) || x.sizes.includes(taglia);

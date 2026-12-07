@@ -129,6 +129,8 @@ export type CapoCatalogo = {
   category: string;
   price_eur: number;
   sizes: string[];
+  /** true se il capo c'è in tutte le taglie (allora `sizes` è vuoto). */
+  all_sizes?: boolean;
   available: boolean;
   pieces_left: number;
   url: string;
@@ -148,7 +150,7 @@ export function cercaCapi(capi: CapoCatalogo[], args: Record<string, unknown>) {
   const trovati = capi.filter(
     (c) =>
       (category === undefined || c.category === category) &&
-      (!taglia || c.sizes.some((s) => s.toUpperCase() === taglia)) &&
+      (!taglia || c.all_sizes || c.sizes.some((s) => s.toUpperCase() === taglia)) &&
       (max_price === undefined || c.price_eur <= (max_price as number)) &&
       (!soloDisponibili || c.available),
   );

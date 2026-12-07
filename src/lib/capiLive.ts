@@ -39,8 +39,8 @@ export function useCapiLive(): CapiLive | null {
 }
 
 /** Venduto o tolto dal pannello: non più acquistabile. */
-export const nonDisponibile = (live: CapiLive | null, id: string) => {
-  if (!live) return false;
+export const nonDisponibile = (live: CapiLive | null, id: string, daFile = false) => {
+  if (!live || daFile) return false;
   const s = live.get(id);
   return !s || s.status === "sold" || s.stock <= 0;
 };
@@ -49,8 +49,9 @@ export const nonDisponibile = (live: CapiLive | null, id: string) => {
 export function conStatoLive(products: Product[], live: CapiLive | null): Product[] {
   if (!live) return products;
   return products
-    .filter((p) => p.isExample || live.has(p.id))
+    .filter((p) => p.isExample || p.daFile || live.has(p.id))
     .map((p) => {
+      if (p.daFile) return p;
       const s = live.get(p.id);
       return s && (s.status === "sold" || s.stock <= 0) ? { ...p, stock: 0 } : p;
     });
