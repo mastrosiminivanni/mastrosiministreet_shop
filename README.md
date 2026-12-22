@@ -41,10 +41,29 @@ La scelta si cambia da *Cookie* nel footer. Se in `src/data/site.ts` svuoti `CLA
 Sprinter con la livrea Mastrosimini e ruote che girano, in `public/models/van.glb`. Si rigenera con gli script in `blender/`
 (istruzioni in `blender/README.md`). Modello di partenza: "Mercedes-Benz Sprinter" di Savelliy 07, CC BY 4.0 (vedi `CREDITS.md`).
 
-Per la velocità, in home si vede subito un'immagine del furgone (`public/brand/poster-mobile.webp` e `poster-desktop.webp`) e il 3D parte
-circa 3 secondi dopo il caricamento (o al primo tocco/scorrimento). Senza 3D (browser vecchio, "riduci movimento", telefono lento) o se il
-modello non arriva, resta l'immagine. **Se cambi il modello o la livrea, rigenera le immagini**: avvia il sito (`npm run dev -- -p 3400`) e
-lancia `node scripts/genera-poster.mjs http://localhost:3400`.
+### La prima schermata
+
+Scorrendo la home il furgone si gira, la portiera laterale si apre e i capi veri escono uno alla volta; toccandone uno si apre la sua scheda.
+
+| Cosa | File |
+| --- | --- |
+| Tempi e posizioni (quando si apre la portiera, dove si fermano i capi, camera) | `src/components/3d/regia.ts` (con i test in `regia.test.ts`) |
+| Quali capi escono (uno per reparto, i più nuovi) | `src/lib/vetrina.ts` |
+| Testi, scorrimento, cartellini con nome e prezzo | `src/components/sections/Hero.tsx`, `Palco.tsx` |
+| Scena: furgone, interno, lampadine, capi | `src/components/3d/HeroScene.tsx`, `InternoFurgone.tsx`, `Lampadine.tsx`, `CapoInVolo.tsx` |
+
+Si vede subito un'immagine del furgone (`public/brand/poster-*.webp`) e il 3D parte circa 3 secondi dopo il caricamento (o al primo
+tocco/scorrimento). Senza 3D (browser vecchio, "riduci movimento", telefono lento), se il modello non arriva o se i capi scontornati sono
+meno di 3, resta l'immagine e la pagina è alta il normale. **Se cambi il modello, la livrea o la posizione di partenza, rigenera le
+immagini**: avvia il sito (`npm run dev -- -p 3400`) e lancia `node scripts/genera-poster.mjs http://localhost:3400`.
+
+### I capi scontornati
+
+`scripts/ritagli/ritaglia.py` toglie lo sfondo alla prima foto di ogni capo e salva il risultato in `public/ritagli/`. Gira da solo a ogni
+pubblicazione (`.github/workflows/pages.yml`) e lavora solo sui capi nuovi; i ritagli dubbi (maniche fuori dalla foto, contorno incerto) si
+scartano da soli e quel capo non esce dal furgone, ma nello shop c'è come sempre. **Per scartarne uno a mano**: in
+`public/ritagli/indice.json` metti `"no": "motivo"` al posto delle misure e cancella il file `.webp`.
+La foto viene meglio con il capo intero dentro l'inquadratura e un po' di spazio attorno.
 
 ## Per gli agenti (AI)
 
