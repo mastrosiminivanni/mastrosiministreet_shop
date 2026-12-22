@@ -180,7 +180,7 @@ export function ModificaCapoForm({
             onChange={(e) => setAltra(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), aggiungiAltra())}
             placeholder="Altra taglia (es. 46)"
-            className="min-h-11 flex-1 rounded-tag border border-white/25 bg-nero px-3 text-base"
+            className="min-h-11 min-w-0 flex-1 rounded-tag border border-white/25 bg-nero px-3 text-base"
           />
           <button
             type="button"

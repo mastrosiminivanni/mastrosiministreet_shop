@@ -40,16 +40,6 @@ export type Product = {
   tutteLeTaglie?: boolean;
 };
 
-export const CATEGORY_LABEL: Record<Category, string> = {
-  camicia: "Camicie",
-  felpa: "Felpe",
-  pantaloni: "Pantaloni",
-  jeans: "Jeans",
-  maglia: "Maglie",
-  cardigan: "Cardigan",
-  altro: "Altro",
-};
-
 const base = { isExample: true } as const;
 
 function p(

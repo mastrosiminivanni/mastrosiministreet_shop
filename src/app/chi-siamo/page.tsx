@@ -2,8 +2,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
+import clsx from "clsx";
 import { Foto } from "@/components/ui/FotoSegnaposto";
-import { RoadDivider } from "@/components/ui/RoadDivider";
+import { pagina, pulsante } from "@/components/ui/pulsanti";
 import { CTA_INSTAGRAM, INSTAGRAM_DM_URL } from "@/data/markets";
 
 export const metadata: Metadata = {
@@ -33,9 +34,9 @@ const NUMERI = [
 
 function Capitolo({ titolo, children }: { titolo: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 py-8 md:grid-cols-[2fr_3fr] md:gap-12 md:py-10">
-      <h2 className="titolo text-3xl sm:text-5xl">{titolo}</h2>
-      <div className="space-y-4 text-lg leading-relaxed text-bianco/90">{children}</div>
+    <section className="grid gap-3 border-t border-white/15 py-8 md:grid-cols-[2fr_3fr] md:gap-12 md:py-12">
+      <h2 className="text-[1.6rem] font-bold leading-tight tracking-tight sm:text-4xl">{titolo}</h2>
+      <div className="max-w-2xl space-y-4 text-lg leading-relaxed text-bianco/90">{children}</div>
     </section>
   );
 }
@@ -44,41 +45,35 @@ export default function ChiSiamoPage() {
   const banco = fotoBanco();
   return (
     <main>
-      <div className="mx-auto max-w-5xl px-4 pt-8">
-        <h1 className="titolo text-[clamp(2.6rem,11vw,6.5rem)]">
-          Tre generazioni <span className="text-oro">di mercato</span>
-        </h1>
-        <p className="mt-5 max-w-2xl text-xl font-medium">
-          Siamo un&apos;azienda italiana di famiglia. Il mercato lo facciamo da più di 70 anni, e da
-          sempre è così: un furgone, un banco, un mercato diverso ogni giorno.
-        </p>
-
-        <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {NUMERI.map((x) => (
-            <li key={x.t} className="rounded-tag border-2 border-oro p-4">
-              <span className="titolo block text-4xl text-oro sm:text-5xl">{x.n}</span>
-              <span className="mt-1 block text-sm font-semibold uppercase tracking-wide">
-                {x.t}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <figure className="mt-8">
+      <div className={clsx(pagina, "pt-6 md:pt-10")}>
+        <h1 className="titolo text-[clamp(2.4rem,10.5vw,6rem)]">Tre generazioni di mercato</h1>
+        <figure className="mt-6 md:mt-8">
           <Foto
             src={banco}
             alt="Gianfranco e Vanni dietro il banco del mercato"
             segnaposto="Vanni e Gianfranco dietro il banco"
-            ratio="aspect-[4/5] sm:aspect-[16/10]"
+            ratio="aspect-[4/5] sm:aspect-[16/9]"
             posizione="50% 62%"
           />
-          <figcaption className="mt-2 text-sm text-bianco/60">
+          <figcaption className="mt-2 text-[0.95rem] text-bianco/80">
             Gianfranco e Vanni, dietro il banco.
           </figcaption>
         </figure>
+        <p className="mt-8 max-w-3xl text-xl font-medium leading-snug sm:text-2xl">
+          Siamo un&apos;azienda italiana di famiglia. Il mercato lo facciamo da più di 70 anni, e da
+          sempre è così: un furgone, un banco, un mercato diverso ogni giorno.
+        </p>
+        <ul className="mb-10 mt-8 grid grid-cols-2 gap-x-4 gap-y-6 md:mb-14 md:grid-cols-4">
+          {NUMERI.map((x) => (
+            <li key={x.t}>
+              <span className="titolo block text-4xl text-oro sm:text-6xl">{x.n}</span>
+              <span className="mt-1.5 block text-bianco/85">{x.t}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div className="mx-auto mt-2 max-w-5xl px-4">
+      <div className={pagina}>
         <Capitolo titolo="Tutto è partito da nonno Giovanni">
           <p>
             Ha cominciato questo lavoro da giovanissimo e, con gli anni, si è costruito una
@@ -105,11 +100,6 @@ export default function ChiSiamoPage() {
             banco: il sito serve a farti sapere dove siamo e cosa c&apos;è nel furgone.
           </p>
         </Capitolo>
-      </div>
-
-      <RoadDivider />
-
-      <div className="mx-auto max-w-5xl px-4">
         <Capitolo titolo="Cosa trovi al banco">
           <p>Da generazioni ci impegniamo a portare sempre le ultime mode.</p>
           <p>
@@ -123,29 +113,20 @@ export default function ChiSiamoPage() {
         </Capitolo>
       </div>
 
-      <section className="bg-oro text-tinta">
-        <div className="mx-auto max-w-5xl px-4 py-12">
-          <div>
-            <h2 className="titolo text-4xl sm:text-6xl">Un sorriso in più</h2>
-            <p className="mt-4 text-xl font-semibold">
-              Siamo persone spontanee e simpatiche. Oltre ai vestiti, cerchiamo di regalarti anche
-              un sorriso.
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/dove-siamo"
-                className="rounded-tag bg-tinta px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-oro hover:brightness-125"
-              >
-                Dove siamo oggi
-              </Link>
-              <a
-                href={INSTAGRAM_DM_URL}
-                rel="noopener"
-                className="rounded-tag border-2 border-tinta px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide hover:bg-tinta hover:text-oro"
-              >
-                {CTA_INSTAGRAM}
-              </a>
-            </div>
+      <section className="mt-6 bg-lamina text-inchiostro">
+        <div className={clsx(pagina, "py-12 md:py-16")}>
+          <h2 className="titolo text-4xl sm:text-6xl">Un sorriso in più</h2>
+          <p className="mt-4 max-w-3xl text-xl font-semibold leading-snug">
+            Siamo persone spontanee e simpatiche. Oltre ai vestiti, cerchiamo di regalarti anche un
+            sorriso.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link href="/dove-siamo" className={pulsante.scuro}>
+              Dove siamo oggi
+            </Link>
+            <a href={INSTAGRAM_DM_URL} rel="noopener" className={pulsante.lineaScura}>
+              {CTA_INSTAGRAM}
+            </a>
           </div>
         </div>
       </section>

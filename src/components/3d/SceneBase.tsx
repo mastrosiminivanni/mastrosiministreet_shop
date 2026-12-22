@@ -77,8 +77,6 @@ export function SceneCanvas({
   camera?: [number, number, number];
 }) {
   const low = isLowPower();
-  // "?poster" serve solo a scripts/genera-poster.mjs: scena su sfondo trasparente per ricavare l'immagine di partenza
-  const senzaSfondo = typeof window !== "undefined" && window.location.search.includes("poster");
   const tema = useSyncExternalStore<Tema>(iscriviTema, leggiTema, () => "dark");
   // La scena si ferma quando esce dallo schermo: risparmia batteria e lascia il telefono libero per il resto della pagina.
   const box = useRef<HTMLDivElement>(null);
@@ -130,9 +128,7 @@ export function SceneCanvas({
         scene={{ environmentIntensity: tema === "light" ? 0.3 : 0.9 }}
         aria-hidden="true"
       >
-        {!senzaSfondo && (
-          <color attach="background" args={[tema === "light" ? "#f4f4f2" : "#0c0c0c"]} />
-        )}
+        {/* nessun colore di sfondo: la scena è trasparente, così in home il cartello del paese sta dietro il furgone */}
         <hemisphereLight args={["#ffffff", "#1a1208", tema === "light" ? 0.6 : 0.5]} />
         <directionalLight
           position={[4, 6, 5]}

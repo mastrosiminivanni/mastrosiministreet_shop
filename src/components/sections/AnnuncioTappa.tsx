@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { X } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CTA_INSTAGRAM, INSTAGRAM_DM_URL, MARKET_HOURS } from "@/data/markets";
 import { SPECIAL_STOPS } from "@/data/special-stops";
-import { PlateBadge } from "@/components/ui/PlateBadge";
+import { Cartello } from "@/components/ui/Cartello";
+import { pulsante } from "@/components/ui/pulsanti";
 import { useRomeNow } from "@/lib/useRomeNow";
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const oraBreve = (hhmm: string) => hhmm.replace(/^0/, "").replace(":00", "");
 const MS_GIORNO = 86_400_000;
+/** Quanti giorni prima si annuncia: una tappa inserita con mesi di anticipo non apre la finestra a ogni visita. */
+const ANTICIPO_GIORNI = 14;
 /** Attesa prima di aprirsi: la pagina e il furgone compaiono per primi. */
 const ATTESA_MS = 1200;
 const CHIAVE = "ms-annuncio";
@@ -49,7 +53,7 @@ export function AnnuncioTappa() {
 
   const oggi = now ? iso(now) : "";
   const tappa = now
-    ? SPECIAL_STOPS.filter((s) => s.date >= oggi)
+    ? SPECIAL_STOPS.filter((s) => s.date >= oggi && s.date <= iso(new Date(now.getTime() + ANTICIPO_GIORNI * MS_GIORNO)))
         .sort((a, b) => a.date.localeCompare(b.date))
         .find((s) => {
           if (s.date > oggi) return true;
@@ -112,15 +116,8 @@ export function AnnuncioTappa() {
   const dataLeggibile = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(data);
   const orario = tappa.start && tappa.end ? `dalle ${oraBreve(tappa.start)} alle ${oraBreve(tappa.end)}` : null;
   const conto = giorni === 0 ? "Oggi" : giorni === 1 ? "Domani" : `Mancano ${giorni} giorni`;
-  // "Domenica 18 ottobre:" e sotto "siamo a Putignano"; il giorno stesso una riga sola
-  const titolo =
-    giorni === 0 ? (
-      `Oggi siamo a ${tappa.town}`
-    ) : (
-      <>
-        <span className="block">{dataLeggibile}:</span> <span className="block">siamo a {tappa.town}</span>
-      </>
-    );
+  // "Domenica 18 ottobre: siamo a" e sotto il cartello del paese
+  const titolo = giorni === 0 ? "Oggi siamo a" : `${dataLeggibile}: siamo a`;
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center p-4">
@@ -136,44 +133,31 @@ export function AnnuncioTappa() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="annuncio-tappa"
-        className="relative w-full max-w-md rounded-tag border-2 border-oro bg-nero p-6 shadow-2xl"
+        className="relative w-full max-w-md rounded-tag bg-lamina p-6 text-inchiostro shadow-2xl"
       >
         <button
           ref={chiudi}
           type="button"
           onClick={chiusa}
           aria-label="Chiudi annuncio"
-          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-2xl leading-none hover:border-oro"
+          className="absolute right-2 top-2 flex h-12 w-12 items-center justify-center rounded-full hover:bg-inchiostro/10"
         >
-          ×
+          <X size={24} weight="bold" aria-hidden="true" />
         </button>
-        <div className="flex flex-wrap items-center gap-2 pr-12">
-          <PlateBadge>Tappa speciale</PlateBadge>
-          <span className="rounded-tag bg-oro px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-tinta">
-            {conto}
-          </span>
-        </div>
-        <h2 id="annuncio-tappa" className="titolo mt-4 text-3xl first-letter:uppercase sm:text-4xl">
-          {titolo}
+        <p className="pr-12 font-semibold">Tappa speciale. {conto}</p>
+        <h2 id="annuncio-tappa" className="mt-3">
+          <span className="block text-2xl font-bold leading-tight first-letter:uppercase">{titolo} </span>
+          <Cartello nome={tappa.town} className="mt-3 max-w-full text-[min(9.2vw,2.9rem)]" />
         </h2>
-        <p className="mt-3 font-semibold">
+        <p className="mt-4 text-lg font-semibold leading-snug">
           {tappa.spot}
           {orario ? `, ${orario}` : ""}
         </p>
-        <p className="mt-1 text-bianco/80">Passa a trovarci!</p>
         <div className="mt-5 flex flex-col gap-3">
-          <Link
-            href="/dove-siamo/"
-            onClick={chiusa}
-            className="rounded-tag bg-oro px-5 py-3 text-center text-sm font-extrabold uppercase tracking-wide text-tinta hover:brightness-110"
-          >
+          <Link href="/dove-siamo/" onClick={chiusa} className={pulsante.scuro}>
             Tutte le tappe
           </Link>
-          <a
-            href={INSTAGRAM_DM_URL}
-            rel="noopener"
-            className="rounded-tag border-2 border-oro px-5 py-3 text-center text-sm font-extrabold uppercase tracking-wide text-oro hover:bg-oro hover:text-tinta"
-          >
+          <a href={INSTAGRAM_DM_URL} rel="noopener" className={pulsante.lineaScura}>
             {CTA_INSTAGRAM}
           </a>
         </div>

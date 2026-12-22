@@ -1,5 +1,5 @@
 import { CLOSURES, type Closure } from "@/data/closures";
-import { MARKETS, type Market } from "@/data/markets";
+import { MARKETS, MARKET_HOURS, type Market } from "@/data/markets";
 import { SPECIAL_STOPS } from "@/data/special-stops";
 
 /** "yyyy-mm-dd" con i campi locali della data (niente UTC: di notte cambierebbe giorno). */
@@ -46,15 +46,28 @@ export function nextMarket(from: Date): Market {
   return MARKETS[0];
 }
 
-/** Prossima tappa dopo oggi: `quando` è "domani" oppure "sabato 26 dicembre". Conta anche le tappe speciali. */
-export function prossimaTappa(oggi: Date): { town: string; quando: string } {
+/**
+ * Prossima tappa dopo oggi. Conta anche le tappe speciali e salta le chiusure.
+ * `quando` è "domani" oppure "sabato 26 dicembre"; `breve` è "Domani" oppure "Sabato", dove lo spazio è poco.
+ * `start` è l'ora di apertura, quando si sa.
+ */
+export function prossimaTappa(oggi: Date): { town: string; quando: string; breve: string; start?: string } {
   for (let i = 1; i <= 14; i++) {
     const d = new Date(oggi);
     d.setDate(d.getDate() + i);
-    const town = SPECIAL_STOPS.find((s) => s.date === isoGiorno(d))?.town ?? marketForDate(d)?.town;
-    if (town) return { town, quando: i === 1 ? "domani" : giornoLeggibile(isoGiorno(d)) };
+    const speciale = SPECIAL_STOPS.find((s) => s.date === isoGiorno(d));
+    const town = speciale?.town ?? marketForDate(d)?.town;
+    if (!town) continue;
+    const quando = i === 1 ? "domani" : giornoLeggibile(isoGiorno(d));
+    const giorno = quando.split(" ")[0];
+    return {
+      town,
+      quando,
+      breve: giorno.charAt(0).toUpperCase() + giorno.slice(1),
+      start: speciale ? speciale.start : MARKET_HOURS.start,
+    };
   }
-  return { town: MARKETS[0].town, quando: MARKETS[0].dayName.toLowerCase() };
+  return { town: MARKETS[0].town, quando: MARKETS[0].dayName.toLowerCase(), breve: MARKETS[0].dayName };
 }
 
 /** "Adesso" nel fuso orario italiano, a prescindere dal dispositivo/server. */
@@ -74,6 +87,9 @@ export function statusAt(now: Date, start: string, end: string): Status {
   const t = now.getHours() * 60 + now.getMinutes();
   return t < minutes(start) ? "prima" : t < minutes(end) ? "aperto" : "chiuso";
 }
+
+/** Minuti da `now` all'ora di chiusura. */
+export const minutiAllaChiusura = (now: Date, end: string) => minutes(end) - (now.getHours() * 60 + now.getMinutes());
 
 /** Chilometri in linea d'aria tra due mercati (formula dell'emisenoverso). Si arrotonda solo quando si scrive. */
 export function kmTra(a: Pick<Market, "lat" | "lng">, b: Pick<Market, "lat" | "lng">): number {

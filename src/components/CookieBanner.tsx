@@ -118,7 +118,8 @@ function Analytics({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boole
   return null;
 }
 
-const bottone = "flex-1 rounded-tag px-4 py-3 text-sm font-extrabold uppercase tracking-wide";
+const bottone =
+  "min-h-11 flex-1 rounded-tag border-2 border-oro px-4 text-[0.95rem] font-bold text-oro hover:bg-lamina hover:text-inchiostro";
 
 /** Banner cookie: compare solo se c'è uno strumento di statistiche e finché non hai scelto. Accetta e Rifiuta sono alla pari. */
 export function CookieBanner() {
@@ -133,9 +134,9 @@ export function CookieBanner() {
         <div
           role="dialog"
           aria-label="Cookie"
-          className="fixed inset-x-3 bottom-[4.75rem] z-50 rounded-tag border-2 border-oro bg-nero p-4 shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-sm"
+          className="fixed inset-x-3 bottom-[4.75rem] z-50 rounded-tag border border-white/25 bg-banco p-4 shadow-2xl md:inset-x-auto md:bottom-4 md:right-4 md:max-w-sm"
         >
-          <p className="text-sm">
+          <p className="text-sm leading-snug">
             Usiamo Microsoft Clarity e Google Analytics per capire come viene usato il sito, in modo anonimo. Puoi
             accettare o rifiutare: il sito funziona uguale.{" "}
             <Link href="/legal/cookie/" className="text-oro underline">
@@ -145,14 +146,14 @@ export function CookieBanner() {
           <div className="mt-3 flex gap-2">
             <button
               type="button"
-              className={`${bottone} border-2 border-oro text-oro hover:bg-oro hover:text-tinta`}
+              className={bottone}
               onClick={() => scrivi("denied")}
             >
               Rifiuta
             </button>
             <button
               type="button"
-              className={`${bottone} border-2 border-oro text-oro hover:bg-oro hover:text-tinta`}
+              className={bottone}
               onClick={() => scrivi("granted")}
             >
               Accetta
@@ -186,14 +187,14 @@ export function PreferenzeCookie() {
       <div className="mt-3 flex gap-2">
         <button
           type="button"
-          className={`${bottone} border-2 border-oro text-oro hover:bg-oro hover:text-tinta`}
+          className={bottone}
           onClick={() => scrivi("denied")}
         >
           Rifiuta
         </button>
         <button
           type="button"
-          className={`${bottone} border-2 border-oro text-oro hover:bg-oro hover:text-tinta`}
+          className={bottone}
           onClick={() => scrivi("granted")}
         >
           Accetta

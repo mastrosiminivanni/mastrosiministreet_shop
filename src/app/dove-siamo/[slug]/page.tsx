@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import clsx from "clsx";
+import { Cartello } from "@/components/ui/Cartello";
+import { linkTesto, pagina, pulsante } from "@/components/ui/pulsanti";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { asset } from "@/lib/asset";
@@ -93,110 +96,114 @@ export default async function MercatoPage({ params }: Props) {
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className={clsx(pagina, "pt-3 md:pt-6")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(luogo) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(briciole) }} />
-      <nav aria-label="Percorso" className="mb-4 text-sm text-bianco/70">
-        <ol className="flex flex-wrap items-center gap-1.5">
+      <nav aria-label="Percorso" className="text-[0.95rem] text-bianco/80">
+        <ol className="flex min-h-11 flex-wrap items-center gap-2">
           <li>
-            <Link href="/" className="hover:text-oro">Home</Link>
+            <Link href="/" className="hover:text-oro">
+              Home
+            </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href="/dove-siamo/" className="hover:text-oro">Dove siamo</Link>
+            <Link href="/dove-siamo/" className="hover:text-oro">
+              Dove siamo
+            </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="text-bianco">{comune}</li>
+          <li aria-current="page">{comune}</li>
         </ol>
       </nav>
-      <h1 className="titolo text-4xl sm:text-6xl">Abbigliamento uomo a {comune}</h1>
-      <p className="mt-3 max-w-3xl text-lg text-bianco/85">
-        Ogni <strong>{m.dayName.toLowerCase()}</strong>, dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to}, il
-        furgone di {SITE_NAME} è al mercato settimanale di {comune}, in {PROVINCIA.nome}. Trovi felpe, jeans,
-        pantaloni, maglie, cardigan e camicie da uomo, tutti nuovi, dai 25€: li provi al banco e li porti a casa.
-      </p>
-
-      <dl className="mt-6 grid max-w-xl grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-        <dt className="text-bianco/60">Giorno</dt>
-        <dd className="font-semibold">Ogni {m.dayName.toLowerCase()}</dd>
-        <dt className="text-bianco/60">Orario</dt>
-        <dd className="font-semibold">
-          {MARKET_HOURS.from}-{MARKET_HOURS.to}
-        </dd>
-        <dt className="text-bianco/60">Dove</dt>
-        <dd className="font-semibold">
-          {m.spot}, {comune} ({PROVINCIA.sigla})
-        </dd>
-        {chiusure.length > 0 && (
-          <>
-            <dt className="text-bianco/60">Chiusi</dt>
-            <dd className="font-semibold">
-              {chiusure.map((c) => `${giornoLeggibile(c.date)} (${c.reason})`).join(", ")}
-            </dd>
-          </>
-        )}
-      </dl>
-      <p className="mt-3 text-sm text-bianco/60">
-        Il punto esatto lo mettiamo ogni mattina nelle storie Instagram.
-      </p>
-
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <a
-          href={mapsUrl(m)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-tag bg-oro px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-tinta hover:brightness-110"
-        >
-          Portami al mercato
-        </a>
-        <a
-          href={INSTAGRAM_DM_URL}
-          rel="noopener"
-          className="rounded-tag border-2 border-oro px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-oro hover:bg-oro hover:text-tinta"
-        >
-          {CTA_INSTAGRAM}
-        </a>
-        <a
-          href={asset("/calendario.ics")}
-          className="rounded-tag border-2 border-white/20 px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide hover:border-oro hover:text-oro"
-        >
-          Aggiungi al calendario
-        </a>
+      <div className="mt-2 grid gap-8 md:mt-6 md:grid-cols-[3fr_2fr] md:items-start md:gap-14">
+        <div>
+          <h1 className="font-bold leading-tight">
+            <span className="block text-2xl sm:text-4xl">Abbigliamento uomo a </span>
+            <Cartello nome={comune} className="mt-3 max-w-full text-[clamp(1.9rem,9.5vw,4.5rem)] md:text-[clamp(2.4rem,5vw,4.5rem)]" />
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-bianco/90">
+            Ogni <strong>{m.dayName.toLowerCase()}</strong>, dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to}, il
+            furgone di {SITE_NAME} è al mercato settimanale di {comune}, in {PROVINCIA.nome}. Trovi felpe, jeans,
+            pantaloni, maglie, cardigan e camicie da uomo, tutti nuovi, dai 25€: li provi al banco e li porti a casa.
+          </p>
+        </div>
+        <div className="rounded-tag bg-banco p-5 sm:p-7">
+          <dl className="divide-y divide-white/15">
+            <Riga voce="Giorno">Ogni {m.dayName.toLowerCase()}</Riga>
+            <Riga voce="Orario">
+              {MARKET_HOURS.from}-{MARKET_HOURS.to}
+            </Riga>
+            <Riga voce="Dove">
+              {m.spot}, {comune} ({PROVINCIA.sigla})
+            </Riga>
+            {chiusure.length > 0 && (
+              <Riga voce="Chiusi">{chiusure.map((c) => `${giornoLeggibile(c.date)} (${c.reason})`).join(", ")}</Riga>
+            )}
+          </dl>
+          <p className="mt-3 text-[0.95rem] text-bianco/80">
+            Il punto esatto lo mettiamo ogni mattina nelle storie Instagram.
+          </p>
+          <div className="mt-5 flex flex-col gap-3">
+            <a href={mapsUrl(m)} target="_blank" rel="noopener noreferrer" className={pulsante.pieno}>
+              Portami al mercato
+            </a>
+            <a href={asset("/calendario.ics")} className={pulsante.linea}>
+              Aggiungi al calendario
+            </a>
+            <a href={INSTAGRAM_DM_URL} rel="noopener" className={clsx(linkTesto, "py-2 text-center")}>
+              {CTA_INSTAGRAM}
+            </a>
+          </div>
+        </div>
       </div>
 
       {capi.length > 0 && (
-        <section className="mt-14" aria-labelledby="capi">
-          <h2 id="capi" className="titolo text-2xl">Cosa trovi nel furgone a {comune}</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <section className="mt-14 md:mt-20" aria-labelledby="capi">
+          <h2 id="capi" className="titolo text-[1.7rem] sm:text-4xl">
+            Cosa trovi nel furgone a {comune}
+          </h2>
+          <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">
             {capi.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="min-w-0">
                 <ProductCard product={p} />
               </li>
             ))}
           </ul>
-          <p className="mt-4">
-            <Link href="/shop/" className="font-semibold text-oro underline underline-offset-4">
-              Tutti i capi
-            </Link>
-          </p>
+          <Link href="/shop/" className={clsx(pulsante.linea, "mt-8 w-full sm:w-auto")}>
+            Guarda tutti i capi
+          </Link>
         </section>
       )}
 
-      <section className="mt-14" aria-labelledby="altri">
-        <h2 id="altri" className="titolo text-2xl">Gli altri mercati in {PROVINCIA.nome}</h2>
-        <p className="mt-3 max-w-3xl text-bianco/85">
+      <section className="mt-14 md:mt-20" aria-labelledby="altri">
+        <h2 id="altri" className="titolo text-[1.7rem] sm:text-4xl">
+          Gli altri mercati in {PROVINCIA.nome}
+        </h2>
+        <p className="mt-3 max-w-3xl text-lg text-bianco/85">
           Hai perso il {m.dayName.toLowerCase()} a {comune}? {ripiego} Le distanze qui sotto sono in linea d&apos;aria.
         </p>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-5 max-w-3xl border-t border-white/15">
           {altri.map((x) => (
-            <li key={x.slug}>
-              <Link href={`/dove-siamo/${x.slug}/`} className="hover:text-oro">
-                <strong>{x.dayName}</strong>: {nomeComune(x)}, circa {Math.round(x.km)} km
+            <li key={x.slug} className="border-b border-white/15">
+              <Link href={`/dove-siamo/${x.slug}/`} className="flex min-h-14 items-center gap-3 py-2 hover:text-oro">
+                <span className="w-24 shrink-0 text-bianco/80">{x.dayName}</span>
+                <strong className="flex-1">{nomeComune(x)}</strong>
+                <span className="text-bianco/80">circa {Math.round(x.km)} km</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
     </main>
+  );
+}
+
+function Riga({ voce, children }: { voce: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-4 py-3 first:pt-0">
+      <dt className="w-16 shrink-0 text-bianco/80">{voce}</dt>
+      <dd className="font-semibold">{children}</dd>
+    </div>
   );
 }
