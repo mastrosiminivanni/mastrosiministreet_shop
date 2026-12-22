@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/site";
+import { SITE_NAME, SITE_URL } from "@/data/site";
 import { CookieBanner } from "@/components/CookieBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -18,9 +18,10 @@ const poppins = Poppins({
   display: "swap",
 });
 
-const titolo = `${SITE_NAME} - ${SITE_TAGLINE.toLowerCase()}`;
+// La gente cerca "abbigliamento uomo" più la zona, non "mercato": il titolo della home dice quello (il nome completo sta nell'H1).
+const titolo = "Mastrosimini: abbigliamento uomo in provincia di Bari";
 const descrizione =
-  "Abbigliamento uomo nuovo e street, dai 25€, nei mercati della provincia di Bari. Un paese diverso ogni giorno: guarda dove siamo oggi e cosa c'è nel furgone.";
+  "Negozio di abbigliamento uomo su furgone: felpe, jeans e camicie nuovi, dai 25€. Ogni giorno in un paese diverso: guarda dove siamo oggi e cosa c'è dentro.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),

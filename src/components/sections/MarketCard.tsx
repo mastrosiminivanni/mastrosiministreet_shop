@@ -18,7 +18,7 @@ export function MarketCard({ i }: { i: number }) {
       <p className="mt-1 leading-snug text-bianco/80 md:min-h-12">{m.spot}</p>
       <p className="mt-2 flex flex-wrap gap-x-5">
         <Link href={`/dove-siamo/${m.slug}/`} className={`${linkTesto} py-2`}>
-          Mercato di {m.town}
+          Abbigliamento uomo a {m.town}
         </Link>
         <a href={mapsUrl(m)} rel="noopener" className={`${linkTesto} py-2`}>
           Indicazioni

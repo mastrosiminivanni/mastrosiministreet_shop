@@ -2,7 +2,7 @@ import { AZIENDA, dato } from "@/data/azienda";
 import { INSTAGRAM_URL, MARKETS, PROVINCIA, VINTED_URL, nomeComune } from "@/data/markets";
 import { MARKET_HOURS } from "@/data/markets";
 import { chiusureDa, chiusurePerGoogle, romeNow } from "@/lib/market";
-import { NEGOZIO_ID, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/site";
+import { NEGOZIO_ID, SITE_NAME, SITE_TAGLINE, SITE_URL, TIPO_NEGOZIO } from "@/data/site";
 
 const CENTRO = MARKETS.find((m) => m.slug === "castellana-grotte")!;
 
@@ -24,7 +24,7 @@ export function JsonLd() {
   };
   const data = {
     "@context": "https://schema.org",
-    "@type": "Store",
+    "@type": TIPO_NEGOZIO,
     "@id": NEGOZIO_ID,
     name: SITE_NAME,
     alternateName: ["Mastrosimini", "Mastrosimini Shop", "mastrosiminishop"],
@@ -32,7 +32,7 @@ export function JsonLd() {
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/brand/logo-profilo.png`,
     image: `${SITE_URL}/og.jpg`,
-    description: `Mercato ambulante di abbigliamento uomo nuovo: un furgone che gira un paese diverso ogni giorno in ${PROVINCIA.nome}.`,
+    description: `Negozio di abbigliamento uomo su furgone: capi nuovi, un paese diverso ogni giorno ai mercati settimanali in ${PROVINCIA.nome}.`,
     address: { "@type": "PostalAddress", addressRegion: PROVINCIA.sigla, addressCountry: "IT" },
     sameAs: [INSTAGRAM_URL, VINTED_URL],
     priceRange: "€",

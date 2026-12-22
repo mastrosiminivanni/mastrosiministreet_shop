@@ -16,9 +16,10 @@ import {
   nomeComune,
 } from "@/data/markets";
 import { isSoldOut } from "@/data/products";
-import { NEGOZIO_ID, SITE_NAME, SITE_URL } from "@/data/site";
-import { getProducts } from "@/lib/catalog";
+import { NEGOZIO_ID, SITE_NAME, SITE_URL, TIPO_NEGOZIO } from "@/data/site";
+import { getProducts, getVintedUrl } from "@/lib/catalog";
 import { chiusureDa, chiusurePerGoogle, giornoLeggibile, kmTra, romeNow } from "@/lib/market";
+import { repartiPresenti, repartoDi } from "@/lib/reparti";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,9 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const m = MARKETS.find((x) => x.slug === slug);
   if (!m) return {};
+  // Le parole che la gente scrive su Google sono "negozi abbigliamento uomo" più il paese: "mercato" resta nella descrizione e nel testo.
   return {
-    title: { absolute: `Abbigliamento uomo a ${nomeComune(m)}: mercato del ${m.dayName.toLowerCase()}` },
-    description: `Al mercato di ${nomeComune(m)} ogni ${m.dayName.toLowerCase()}, ${MARKET_HOURS.label}, ${m.spot.replace(/ \(.*\)/, "")}. Felpe, jeans e camicie da uomo, nuovi, dai 25€.`,
+    title: { absolute: `Abbigliamento uomo a ${nomeComune(m)}: negozio su furgone` },
+    description: `Felpe, jeans e camicie da uomo, nuovi, dai 25€. A ${nomeComune(m)} il negozio è un furgone: al mercato ogni ${m.dayName.toLowerCase()}, ${MARKET_HOURS.label}, ${m.spot.replace(/( \(|,).*/, "")}.`,
   };
 }
 
@@ -48,6 +50,14 @@ export default async function MercatoPage({ params }: Props) {
   const disponibili = (await getProducts()).filter((p) => !isSoldOut(p));
   const inizio = disponibili.length > 8 ? Math.floor((MARKETS.indexOf(m) * disponibili.length) / MARKETS.length) : 0;
   const capi = [...disponibili.slice(inizio), ...disponibili.slice(0, inizio)].slice(0, 8);
+  // "felpe da 25€, camicie da 30€": prezzi veri, letti dal catalogo a ogni pubblicazione
+  const prezzi = repartiPresenti(disponibili)
+    .filter((r) => r.id !== "altro")
+    .map((r) => {
+      const minimo = Math.min(...disponibili.filter((p) => repartoDi(p) === r.id).map((p) => p.price));
+      return `${r.nome.toLowerCase()} da ${minimo}€`;
+    });
+  const vinted = await getVintedUrl();
   const chiusure = chiusureDa(romeNow(), m);
   const altri = MARKETS.filter((x) => x.slug !== m.slug)
     .map((x) => ({ ...x, km: kmTra(m, x) }))
@@ -62,12 +72,12 @@ export default async function MercatoPage({ params }: Props) {
 
   const luogo = {
     "@context": "https://schema.org",
-    "@type": "Store",
+    "@type": TIPO_NEGOZIO,
     name: `${SITE_NAME} al mercato di ${comune}`,
     url: `${SITE_URL}/dove-siamo/${m.slug}/`,
     image: `${SITE_URL}/og.jpg`,
     priceRange: "€",
-    parentOrganization: { "@type": "Store", "@id": NEGOZIO_ID, name: SITE_NAME, url: `${SITE_URL}/` },
+    parentOrganization: { "@type": TIPO_NEGOZIO, "@id": NEGOZIO_ID, name: SITE_NAME, url: `${SITE_URL}/` },
     address: {
       "@type": "PostalAddress",
       streetAddress: m.spot,
@@ -123,9 +133,10 @@ export default async function MercatoPage({ params }: Props) {
             <Cartello nome={comune} className="mt-3 max-w-full text-[clamp(1.9rem,9.5vw,4.5rem)] md:text-[clamp(2.4rem,5vw,4.5rem)]" />
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-bianco/90">
-            Ogni <strong>{m.dayName.toLowerCase()}</strong>, dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to}, il
-            furgone di {SITE_NAME} è al mercato settimanale di {comune}, in {PROVINCIA.nome}. Trovi felpe, jeans,
-            pantaloni, maglie, cardigan e camicie da uomo, tutti nuovi, dai 25€: li provi al banco e li porti a casa.
+            Cerchi un negozio di abbigliamento uomo a {comune}? Il nostro è un furgone. Ogni{" "}
+            <strong>{m.dayName.toLowerCase()}</strong>, dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to},{" "}
+            {SITE_NAME} è al mercato settimanale di {comune}, in {PROVINCIA.nome}. Trovi felpe, jeans, pantaloni,
+            maglie, cardigan e camicie da uomo, tutti nuovi, dai 25€: li provi al banco e li porti a casa.
           </p>
         </div>
         <div className="rounded-tag bg-banco p-5 sm:p-7">
@@ -175,6 +186,39 @@ export default async function MercatoPage({ params }: Props) {
           </Link>
         </section>
       )}
+
+      <section className="mt-14 max-w-3xl md:mt-20" aria-labelledby="domande">
+        <h2 id="domande" className="titolo text-[1.7rem] sm:text-4xl">
+          Prima di venire a {comune}
+        </h2>
+        <div className="mt-5 grid gap-6 text-lg leading-relaxed text-bianco/85">
+          <div>
+            <h3 className="font-bold text-bianco">Avete un negozio fisso a {comune}?</h3>
+            <p className="mt-1">
+              No, il negozio è il furgone: a {comune} ci trovi solo il {m.dayName.toLowerCase()} mattina. Gli altri giorni
+              siamo in un altro paese della {PROVINCIA.nome}.
+            </p>
+          </div>
+          {prezzi.length > 0 && (
+            <div>
+              <h3 className="font-bold text-bianco">Quanto costano i capi?</h3>
+              <p className="mt-1">
+                Li vedi sul sito prima di venire: {prezzi.join(", ")}. Il prezzo di ogni capo è scritto nella sua scheda.
+              </p>
+            </div>
+          )}
+          <div>
+            <h3 className="font-bold text-bianco">E se il {m.dayName.toLowerCase()} mattina non posso?</h3>
+            <p className="mt-1">
+              Scrivici su Instagram: ti teniamo da parte il capo e lo ritiri al furgone. Se vuoi riceverlo a casa, guarda il{" "}
+              <a href={vinted} target="_blank" rel="noopener noreferrer" className={linkTesto}>
+                nostro profilo Vinted
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section className="mt-14 md:mt-20" aria-labelledby="altri">
         <h2 id="altri" className="titolo text-[1.7rem] sm:text-4xl">
