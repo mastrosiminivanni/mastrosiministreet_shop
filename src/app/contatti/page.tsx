@@ -8,9 +8,12 @@ import { AZIENDA, dato } from "@/data/azienda";
 import {
   INSTAGRAM_DM_URL,
   INSTAGRAM_URL,
+  MARKETS,
   MARKET_HOURS,
+  PROVINCIA,
   SUNDAY_NOTE,
   CTA_INSTAGRAM,
+  nomeComune,
 } from "@/data/markets";
 import { getVintedUrl } from "@/lib/catalog";
 
@@ -47,6 +50,24 @@ const faq = (vinted: string) => [
         Dal sito no: qui vedi cosa c&apos;è e dove siamo.
         I capi si prendono al furgone nel mercato del giorno, oppure si prenotano su Instagram e si ritirano al furgone.
         Se vuoi riceverli a casa, guarda il nostro profilo Vinted: lì si compra con la spedizione di Vinted.
+      </>
+    ),
+  },
+  {
+    d: "Avete un negozio fisso?",
+    r: (
+      <>
+        No, il nostro negozio di abbigliamento uomo è un furgone. Dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to} siamo
+        in un paese diverso della {PROVINCIA.nome}:{" "}
+        {MARKETS.map((m, i) => (
+          <span key={m.slug}>
+            {m.dayName.toLowerCase()} a{" "}
+            <Link href={`/dove-siamo/${m.slug}/`} className={linkTesto}>
+              {nomeComune(m)}
+            </Link>
+            {i < MARKETS.length - 2 ? ", " : i === MARKETS.length - 2 ? " e " : "."}
+          </span>
+        ))}
       </>
     ),
   },
@@ -90,6 +111,11 @@ const faq = (vinted: string) => [
   },
 ];
 
+/** "lunedì a Rutigliano, martedì a Noci … e sabato a Castellana Grotte" */
+const GIRO = MARKETS.map((m) => `${m.dayName.toLowerCase()} a ${nomeComune(m)}`)
+  .join(", ")
+  .replace(/, ([^,]*)$/, " e $1");
+
 /** Le stesse risposte in testo semplice, per i dati strutturati (Google e le AI le citano nelle risposte). */
 const faqTesto = (vinted: string) => [
   {
@@ -100,6 +126,10 @@ const faqTesto = (vinted: string) => [
   {
     d: "Spedite?",
     t: "Dal sito no: qui vedi cosa c'è e dove siamo. I capi si prendono al furgone nel mercato del giorno, oppure si prenotano su Instagram e si ritirano al furgone. Se vuoi riceverli a casa, guarda il nostro profilo Vinted: lì si compra con la spedizione di Vinted.",
+  },
+  {
+    d: "Avete un negozio fisso?",
+    t: `No, il nostro negozio di abbigliamento uomo è un furgone. Dalle ${MARKET_HOURS.from} alle ${MARKET_HOURS.to} siamo in un paese diverso della ${PROVINCIA.nome}: ${GIRO}.`,
   },
   { d: "Dove siete oggi?", t: "Lo trovi nella pagina Dove siamo: il paese del giorno, il punto e la mappa." },
   {

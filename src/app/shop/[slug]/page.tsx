@@ -13,7 +13,7 @@ import { etichettaTaglie, isLastPiece, isSoldOut, isUnique } from "@/data/produc
 import { getProductBySlug, getProducts, getVintedUrl } from "@/lib/catalog";
 import { nomeReparto, repartoDi } from "@/lib/reparti";
 import { destinazioneVinted } from "@/lib/vinted";
-import { NEGOZIO_ID, SITE_NAME, SITE_URL } from "@/data/site";
+import { NEGOZIO_ID, SITE_NAME, SITE_URL, TIPO_NEGOZIO } from "@/data/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -82,7 +82,7 @@ export default async function ProductPage({ params }: Props) {
               ? "https://schema.org/SoldOut"
               : "https://schema.org/InStock",
             url: `${SITE_URL}/shop/${p.slug}/`,
-            seller: { "@type": "Store", "@id": NEGOZIO_ID, name: SITE_NAME, url: `${SITE_URL}/` },
+            seller: { "@type": TIPO_NEGOZIO, "@id": NEGOZIO_ID, name: SITE_NAME, url: `${SITE_URL}/` },
           },
         }
       : null;

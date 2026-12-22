@@ -7,6 +7,8 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mastrosimin
 
 /** Identificativo del negozio nei dati per Google: le altre pagine lo richiamano, così è sempre la stessa attività. */
 export const NEGOZIO_ID = `${SITE_URL}/#negozio`;
+/** Tipo di attività nei dati per Google (schema.org): negozio di abbigliamento uomo, non un negozio qualsiasi. */
+export const TIPO_NEGOZIO = "MensClothingStore";
 
 /**
  * ID del progetto Microsoft Clarity (si trova in Clarity → Settings → Overview).

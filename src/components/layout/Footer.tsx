@@ -53,7 +53,7 @@ export async function Footer() {
         </div>
         <div>
           <p className="font-bold text-bianco">
-            Abbigliamento uomo ai mercati della {PROVINCIA.nome}
+            Abbigliamento uomo in {PROVINCIA.nome}
           </p>
           <ul className="mt-2 grid grid-cols-2 gap-x-4">
             {MARKETS.map((m) => (
