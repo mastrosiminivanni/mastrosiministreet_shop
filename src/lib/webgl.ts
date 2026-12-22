@@ -15,6 +15,7 @@ function detect(): boolean {
   } catch {
     cached = false;
   }
+  if (!cached) delete document.documentElement.dataset.scena; // la pagina torna alta il normale
   return cached;
 }
 

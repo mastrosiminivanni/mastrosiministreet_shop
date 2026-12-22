@@ -72,9 +72,15 @@ if (typeof window !== "undefined")
 export function SceneCanvas({
   children,
   camera = [0, 2.6, 11.5],
+  adatta = true,
+  congela = false,
 }: {
   children: React.ReactNode;
   camera?: [number, number, number];
+  /** allontana la camera sugli schermi stretti; la scena della home la muove da sola */
+  adatta?: boolean;
+  /** ferma il disegno sull'ultimo fotogramma: quando si tocca un capo, il telefono pensa solo ad aprire la scheda */
+  congela?: boolean;
 }) {
   const low = isLowPower();
   const tema = useSyncExternalStore<Tema>(iscriviTema, leggiTema, () => "dark");
@@ -120,7 +126,7 @@ export function SceneCanvas({
   return (
     <div ref={box} className="h-full w-full">
       <Canvas
-        frameloop={visible && attiva ? "always" : "never"}
+        frameloop={visible && attiva && !congela ? "always" : "never"}
         dpr={low ? [1, 1.5] : [1, 1.75]}
         shadows={!low}
         camera={{ position: camera, fov: 38 }}
@@ -141,10 +147,10 @@ export function SceneCanvas({
           intensity={tema === "light" ? 0.9 : 1.6}
           color="#d4a85c"
         />
-        <FitCamera base={camera[2]} />
+        {adatta && <FitCamera base={camera[2]} />}
         <StudioReflections />
         <Suspense fallback={null}>{children}</Suspense>
-        {!low && (
+        {!low && adatta && (
           <ContactShadows position={[0, 0.01, 0]} opacity={0.6} scale={14} blur={2.2} far={3} />
         )}
       </Canvas>

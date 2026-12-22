@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import clsx from "clsx";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import type { Product } from "@/data/products";
@@ -44,13 +44,20 @@ export function ProductGallery({ product }: { product: Product }) {
         >
           {product.images.map((src, idx) => (
             <li key={src} className="w-full shrink-0 snap-center">
-              <FotoCapo
-                src={src}
-                alt={`${product.title}, foto ${idx + 1} di ${n}`}
-                category={product.category}
-                priority={idx === 0}
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
+              {/* la prima foto arriva in volo dalla card toccata (vedi ProductCard e Palco) */}
+              <ViewTransition
+                name={idx === 0 ? `capo-${product.slug}` : undefined}
+                share="capo"
+                default="none"
+              >
+                <FotoCapo
+                  src={src}
+                  alt={`${product.title}, foto ${idx + 1} di ${n}`}
+                  category={product.category}
+                  priority={idx === 0}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              </ViewTransition>
             </li>
           ))}
         </ul>
@@ -63,12 +70,22 @@ export function ProductGallery({ product }: { product: Product }) {
               {i + 1} / {n}
             </span>
             {i > 0 && (
-              <button type="button" onClick={() => vaiA(i - 1)} aria-label="Foto precedente" className={clsx(freccia, "left-3")}>
+              <button
+                type="button"
+                onClick={() => vaiA(i - 1)}
+                aria-label="Foto precedente"
+                className={clsx(freccia, "left-3")}
+              >
                 <CaretLeft size={24} weight="bold" aria-hidden="true" />
               </button>
             )}
             {i < n - 1 && (
-              <button type="button" onClick={() => vaiA(i + 1)} aria-label="Foto successiva" className={clsx(freccia, "right-3")}>
+              <button
+                type="button"
+                onClick={() => vaiA(i + 1)}
+                aria-label="Foto successiva"
+                className={clsx(freccia, "right-3")}
+              >
                 <CaretRight size={24} weight="bold" aria-hidden="true" />
               </button>
             )}
@@ -84,7 +101,10 @@ export function ProductGallery({ product }: { product: Product }) {
                   className="flex h-7 flex-1 items-center px-1"
                 >
                   <span
-                    className={clsx("h-1 w-full rounded-full transition-colors", idx === i ? "bg-lamina" : "bg-white/25")}
+                    className={clsx(
+                      "h-1 w-full rounded-full transition-colors",
+                      idx === i ? "bg-lamina" : "bg-white/25",
+                    )}
                   />
                 </button>
               ))}
@@ -106,7 +126,12 @@ export function ProductGallery({ product }: { product: Product }) {
                   idx === i ? "border-lamina" : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
-                <FotoCapo src={product.thumbs?.[idx] ?? src} alt="" category={product.category} sizes="80px" />
+                <FotoCapo
+                  src={product.thumbs?.[idx] ?? src}
+                  alt=""
+                  category={product.category}
+                  sizes="80px"
+                />
               </button>
             </li>
           ))}

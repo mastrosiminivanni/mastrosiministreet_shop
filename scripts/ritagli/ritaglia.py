@@ -3,9 +3,10 @@
 I ritagli servono alla scena del furgone in home. Per ogni capo escono:
   <cartella>/<id>.webp          il capo (davanti)
   <cartella>/<id>-retro.webp    il retro, se la foto mostra davanti e dietro affiancati
-  <cartella>/indice.json        { id: { foto, w, h, retro?: { w, h } } }  solo i ritagli riusciti
+  <cartella>/indice.json        { id: { foto, w, h, retro?: { w, h } } }, oppure { foto, no: "perche'" } se scartato
 
 Un ritaglio dubbio (contorno incerto, capo bucato, maniche tagliate dalla foto) si scarta: quel capo resta con la foto normale.
+Per scartarne uno a mano: nell'indice si scrive "no" al posto delle misure e si cancella il file.
 Lavora solo sui capi nuovi o con la foto cambiata, quindi si puo' lanciare a ogni pubblicazione.
 
 Uso: python scripts/ritagli/ritaglia.py public/ritagli   (servono NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
@@ -152,7 +153,7 @@ def lavora(sessione, img: Image.Image, cartella: pathlib.Path, nome: str) -> tup
 def capi_in_vendita() -> list[tuple[str, str]]:
     base, chiave = os.environ["NEXT_PUBLIC_SUPABASE_URL"], os.environ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]
     righe = json.loads(scarica(f"{base}/rest/v1/products?select=id,images&status=eq.published&order=created_at.desc", chiave))
-    return [(r["id"], f"{base}/storage/v1/object/public/capi/{r['images'][0]}") for r in righe if r["images"]]
+    return [(r["id"], r["images"][0]) for r in righe if r["images"]]
 
 
 def main() -> None:
@@ -172,7 +173,7 @@ def main() -> None:
             continue
         sessione = sessione or modello()
         try:
-            dati = pathlib.Path(foto).read_bytes() if "--file" in sys.argv else scarica(foto)
+            dati = pathlib.Path(foto).read_bytes() if "--file" in sys.argv else scarica(f"{os.environ['NEXT_PUBLIC_SUPABASE_URL']}/storage/v1/object/public/capi/{foto}")
             voce, problemi = lavora(sessione, Image.open(io.BytesIO(dati)).convert("RGB"), cartella, nome)
         except Exception as e:  # una foto rotta non ferma le altre; si riprova alla prossima pubblicazione
             print(f"{nome}: errore, {e}", flush=True)

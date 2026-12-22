@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { get } from "node:https";
+import { join } from "node:path";
 import { cache } from "react";
 import { VINTED_URL } from "@/data/markets";
 import { CAPI_VINTED } from "@/data/capi-vinted";
@@ -70,6 +72,33 @@ function daRiga(r: Riga): Product {
   };
 }
 
+type VoceRitaglio = { foto: string; no?: string; w: number; h: number; retro?: { w: number; h: number } };
+
+/** I ritagli dei capi, preparati da scripts/ritagli prima della costruzione del sito. Se mancano, il sito funziona lo stesso. */
+const leggiRitagli = cache((): Record<string, VoceRitaglio> => {
+  try {
+    return JSON.parse(readFileSync(join(process.cwd(), "public/ritagli/indice.json"), "utf8"));
+  } catch {
+    return {};
+  }
+});
+
+function conRitaglio(p: Product): Product {
+  const v = leggiRitagli()[p.id];
+  // il ritaglio vale solo per la foto da cui è stato fatto: se nel pannello la foto cambia, si aspetta quello nuovo
+  if (!v || v.no || !p.images[0]?.endsWith(`/${v.foto}`)) return p;
+  const src = `/ritagli/${p.id}.webp`;
+  return {
+    ...p,
+    ritaglio: {
+      src,
+      w: v.w,
+      h: v.h,
+      ...(v.retro && { retro: { src: src.replace(".webp", "-retro.webp"), ...v.retro } }),
+    },
+  };
+}
+
 /** GET con parsing JSON, senza la cache di Next. Ha un limite di tempo (20 s, 3 tentativi): una richiesta appesa non deve bloccare pagine o pubblicazione. */
 function leggiJsonUnaVolta<T>(indirizzo: string, intestazioni: Record<string, string>): Promise<T> {
   return new Promise((ok, no) => {
@@ -130,7 +159,7 @@ export const getProducts = cache(async (): Promise<Product[]> => {
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
   );
-  const tutti = conCapiVinted(righe.map(daRiga));
+  const tutti = conCapiVinted(righe.map(daRiga).map(conRitaglio));
   return tutti.length ? tutti : SAMPLE_PRODUCTS;
 });
 

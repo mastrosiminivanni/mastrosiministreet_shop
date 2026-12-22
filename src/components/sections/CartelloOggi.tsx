@@ -46,7 +46,8 @@ function testi(stop: Tappa | null) {
   };
 }
 
-const posto = "absolute right-4 top-0 sm:right-[12%] lg:right-[9%] lg:top-[20%]";
+const posto =
+  "cartello-oggi absolute right-4 top-2 sm:right-[12%] sm:top-[8%] largo:right-[7%] largo:top-0";
 /** I nomi lunghi (Castellana Grotte) restano su una riga: su due l'orario sotto finirebbe dietro il furgone. */
 const misura = (nome: string) =>
   clsx(

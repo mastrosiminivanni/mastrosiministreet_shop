@@ -9,6 +9,7 @@ import { Header } from "@/components/layout/Header";
 import { StickyBar } from "@/components/layout/StickyBar";
 import { WebMcp } from "@/components/WebMcp";
 import { SCRIPT_TEMA } from "@/lib/theme";
+import { SCRIPT_SCENA } from "@/lib/scena";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -68,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `if(location.protocol==="http:"&&location.hostname.endsWith("mastrosiminishop.it"))location.replace("https://mastrosiminishop.it"+location.pathname+location.search+location.hash)`,
           }}
         />
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: `${SCRIPT_TEMA};${SCRIPT_SCENA}` }} />
       </head>
       <body className="min-h-full flex flex-col">
         <a

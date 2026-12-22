@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ordinaTaglie, repartoDi, titoloBreve } from "./reparti";
+import { ordinaTaglie, repartoDi, titoloBreve, titoloCorto } from "./reparti";
 
 describe("repartoDi", () => {
   it.each([
@@ -44,5 +44,16 @@ describe("ordinaTaglie", () => {
       "46",
       "Unica",
     ]);
+  });
+});
+
+describe("titoloCorto", () => {
+  it.each([
+    ["Piumino nero uomo con cappuccio e pelliccia ecologica Mythic", "Piumino nero"],
+    ["Pantaloni antracite a righe verticali eleganti", "Pantaloni antracite a righe"],
+    ["Camicia JustWest a quadri grigio e nero con maniche", "Camicia JustWest a quadri"],
+    ["Jeans", "Jeans"],
+  ])("%s", (intero, corto) => {
+    expect(titoloCorto(intero)).toBe(corto);
   });
 });

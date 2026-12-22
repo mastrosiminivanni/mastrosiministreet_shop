@@ -29,7 +29,8 @@ export function WhereWeAre() {
   const [picked, setPicked] = useState("");
   const mappa = useRef<HTMLDivElement>(null);
   const elenco = useRef<HTMLOListElement>(null);
-  const selected = picked || oggi || MARKETS.find((x) => x.town === stop?.next.town)?.slug || MARKETS[0].slug;
+  const selected =
+    picked || oggi || MARKETS.find((x) => x.town === stop?.next.town)?.slug || MARKETS[0].slug;
   const m = MARKETS.find((x) => x.slug === selected)!;
 
   const shareText = [
@@ -60,7 +61,10 @@ export function WhereWeAre() {
 
   return (
     <div>
-      <section aria-labelledby="oggi-titolo" className="-mx-4 bg-lamina px-4 py-7 text-inchiostro sm:mx-0 sm:rounded-tag sm:p-10">
+      <section
+        aria-labelledby="oggi-titolo"
+        className="-mx-4 bg-lamina px-4 py-7 text-inchiostro sm:mx-0 sm:rounded-tag sm:p-10"
+      >
         <OggiAlFurgone />
       </section>
 
@@ -84,8 +88,15 @@ export function WhereWeAre() {
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
         <div>
           <h2 className="titolo text-[1.7rem] sm:text-4xl">Tutta la settimana</h2>
-          <p className="mt-2 text-bianco/80">Dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to}. Tocca un paese per vederlo sulla mappa.</p>
-          <ol ref={elenco} className="mt-4 scroll-mt-20 border-t border-white/15" aria-label="Calendario settimanale">
+          <p className="mt-2 text-bianco/80">
+            Dalle {MARKET_HOURS.from} alle {MARKET_HOURS.to}. Tocca un paese per vederlo sulla
+            mappa.
+          </p>
+          <ol
+            ref={elenco}
+            className="mt-4 scroll-mt-20 border-t border-white/15"
+            aria-label="Calendario settimanale"
+          >
             {MARKETS.map((x) => {
               const active = x.slug === selected;
               return (
@@ -102,10 +113,14 @@ export function WhereWeAre() {
                     <span className="w-24 shrink-0 pt-0.5 text-bianco/80">{x.dayName}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-xl font-bold leading-tight">{x.town}</span>
-                      <span className="mt-1 block text-[0.95rem] leading-snug text-bianco/80">{x.spot}</span>
+                      <span className="mt-1 block text-[0.95rem] leading-snug text-bianco/80">
+                        {x.spot}
+                      </span>
                     </span>
                     {x.slug === oggi && (
-                      <span className="rounded-full bg-lamina px-3 py-1 text-sm font-bold text-inchiostro">Oggi</span>
+                      <span className="rounded-full bg-lamina px-3 py-1 text-sm font-bold text-inchiostro">
+                        Oggi
+                      </span>
                     )}
                   </button>
                 </li>
@@ -129,7 +144,11 @@ export function WhereWeAre() {
           <p className="mt-1 text-[0.95rem] text-bianco/80">
             Posizione indicativa: il punto esatto è quello delle storie su Instagram.
           </p>
-          <button type="button" onClick={() => scorriA(elenco.current, false)} className={clsx(pulsante.linea, "mt-4 w-full lg:hidden")}>
+          <button
+            type="button"
+            onClick={() => scorriA(elenco.current, false)}
+            className={clsx(pulsante.linea, "mt-4 w-full lg:hidden")}
+          >
             ↑ Torna ai giorni
           </button>
         </div>
@@ -139,7 +158,9 @@ export function WhereWeAre() {
         <h2 id="salva" className="titolo text-[1.7rem] sm:text-4xl">
           Tieni il furgone con te
         </h2>
-        <p className="mt-2 text-lg text-bianco/85">Con il calendario sul telefono sai sempre in che paese siamo.</p>
+        <p className="mt-2 text-lg text-bianco/85">
+          Con il calendario sul telefono sai sempre in che paese siamo.
+        </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a href={asset("/calendario.ics")} download className={pulsante.pieno}>
             Aggiungi al calendario
@@ -147,7 +168,11 @@ export function WhereWeAre() {
           <button type="button" onClick={downloadCalendarImage} className={pulsante.linea}>
             Salva come immagine
           </button>
-          <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} rel="noopener" className={pulsante.linea}>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+            rel="noopener"
+            className={pulsante.linea}
+          >
             Condividi su WhatsApp
           </a>
         </div>

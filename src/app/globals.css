@@ -32,6 +32,9 @@
   --map-filter: none;
 }
 
+/* Testo di fianco al furgone (schermi larghi) invece che sopra. La stessa regola è in HeroScene (èLargo). */
+@custom-variant largo (@media (min-width: 64rem) and (min-aspect-ratio: 11/10));
+
 @theme inline {
   --color-nero: var(--nero);
   --color-oro: var(--oro);
@@ -99,12 +102,115 @@ body {
   position: absolute;
   z-index: -1;
   inset: 40% 22% auto;
-  height: 13rem;
+  height: min(34vw, 13rem);
   border-inline: 5px solid #8b857a;
 }
-@media (min-width: 64rem) {
-  .pali { height: 22rem; }
+
+/* La prima schermata. --p (0-1) è quanto si è scorso: lo scrive Palco.tsx, lo leggono i testi qui e la scena 3D.
+   `data-scena` lo mette SCRIPT_SCENA prima del primo disegno, solo dove il 3D può girare: così la pagina nasce già
+   dell'altezza giusta e niente salta. Senza, la sezione è alta il normale e si vede l'immagine del furgone. */
+.palco { position: relative; background: var(--nero); }
+.palco-fermo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  height: min(calc(100svh - 3.5rem), 52rem);
 }
+html[data-scena] .palco[data-capi] { height: calc(100svh - 3.5rem + 300svh); }
+html[data-scena] .palco[data-capi] .palco-fermo {
+  position: sticky;
+  top: 3.5rem;
+  height: calc(100svh - 3.5rem);
+}
+.solo-scena, .palco-frase { display: none; }
+html[data-scena] .palco[data-capi] .solo-scena { display: flex; }
+html[data-scena] .palco[data-capi] .palco-frase { display: block; }
+html[data-scena] .palco[data-capi] .senza-scena { display: none; }
+
+/* i testi: se ne vanno appena il furgone comincia a girarsi */
+.palco-inizio {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-block: 1.25rem calc(4.75rem + env(safe-area-inset-bottom));
+  opacity: calc(1 - var(--p, 0) * 9);
+  translate: 0 calc(var(--p, 0) * -14rem);
+}
+.palco[data-fase="aperto"] .palco-inizio { visibility: hidden; }
+.palco-posto { position: relative; isolation: isolate; container-type: size; flex: 1; min-height: 8rem; }
+@media (min-width: 48rem) { .palco-inizio { padding-bottom: 2rem; } }
+
+/* l'immagine di partenza combacia con la scena 3D: stesso centro e stessi metri inquadrati (regia.ts, PARCHEGGIO):
+   7,4 metri in larghezza, o meno se lo spazio tra testo e pulsante è basso */
+.palco-poster {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw + 2rem, 205cqh);
+  aspect-ratio: 4 / 5;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 0.5s;
+  /* sui telefoni bassi l'immagine è più stretta dello schermo: i bordi sfumano */
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+/* sotto questa altezza il cartello finirebbe dietro il tetto del furgone: il paese di oggi resta scritto nella barra in basso */
+@container (max-height: 13rem) { .palco-posto .cartello-oggi { display: none; } }
+.palco[data-pronto] .palco-poster { opacity: 0; }
+@media (min-width: 40rem) { .palco-poster { width: min(100cqw + 3rem, 205cqh); } }
+
+.palco-frase {
+  position: absolute;
+  inset-inline: 1rem;
+  top: 0.9rem;
+  text-align: center;
+  font-size: clamp(1.5rem, min(9.4vw, 6.2cqh), 4.2rem);
+  text-shadow: 0 0 6px var(--nero), 0 0 22px var(--nero);
+  line-height: 1.08;
+  opacity: calc((var(--p, 0) - 0.17) * 9);
+  translate: 0 calc(max(0, 0.28 - var(--p, 0)) * 16rem);
+  pointer-events: none;
+}
+
+/* nome e prezzo agganciati al capo in volo: posizione e misura le scrive la scena (HeroScene, "aggancia") */
+.cartellino {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  opacity: var(--vista, 0);
+  will-change: transform;
+}
+.cartellino-testo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.6rem -0.75rem 0;
+  text-align: center;
+}
+.cartellino:hover .cartellino-testo > :last-child { text-decoration: underline; text-underline-offset: 3px; }
+.invito { animation: invito 1.6s ease-in-out infinite; }
+@keyframes invito { 50% { transform: translateY(4px); } }
+
+@media (min-width: 64rem) and (min-aspect-ratio: 11/10) {
+  .palco-inizio { display: block; padding-top: clamp(1.5rem, 7vh, 4.5rem); }
+  .palco-posto { position: absolute; inset: 24% 0 0; z-index: -1; pointer-events: none; }
+  .palco-poster { top: auto; bottom: 0; width: auto; height: calc(100cqh / 0.76); aspect-ratio: 11 / 5; transform: translate(-50%); }
+  .palco-frase { top: clamp(1rem, 4vh, 2.5rem); font-size: clamp(2.6rem, 5.4vw, 4.6rem); }
+  .pali { height: 24rem; }
+}
+
+/* Dalla card alla scheda: la foto toccata si ingrandisce e va al suo posto, il resto della pagina sfuma */
+::view-transition-group(.capo) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.2, 0.85, 0.2, 1);
+  z-index: 1;
+}
+::view-transition-old(.capo), ::view-transition-new(.capo) { height: 100%; width: 100%; object-fit: contain; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
 
 /* Finestra dei filtri: su telefono sale dal basso */
 .foglio {
@@ -147,6 +253,7 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 /* Mappa Leaflet: nel tema scuro le tile OSM sono invertite, nel chiaro restano normali */

@@ -9,6 +9,7 @@ import { TodayBanner } from "@/components/sections/TodayBanner";
 import { RoadDivider } from "@/components/ui/RoadDivider";
 import { isSoldOut } from "@/data/products";
 import { getProducts } from "@/lib/catalog";
+import { capiInScena } from "@/lib/vetrina";
 
 export default async function Home() {
   const products = await getProducts();
@@ -19,7 +20,7 @@ export default async function Home() {
     .slice(0, 12);
   return (
     <main>
-      <Hero />
+      <Hero capi={capiInScena(products, 6)} />
       <AnnuncioTappa />
       <NuoviArrivi products={ultimi} />
       <Reparti products={products} />
