@@ -7,7 +7,8 @@ I ritagli servono alla scena del furgone in home. Per ogni capo escono:
 
 Un ritaglio dubbio (contorno incerto, capo bucato, maniche tagliate dalla foto) si scarta: quel capo resta con la foto normale.
 Per scartarne uno a mano: nell'indice si scrive "no" al posto delle misure e si cancella il file.
-Lavora solo sui capi nuovi o con la foto cambiata, quindi si puo' lanciare a ogni pubblicazione.
+Lavora solo sui capi nuovi o con la foto cambiata, quindi si puo' lanciare a ogni pubblicazione (lo fa pages.yml).
+I ritagli fatti durante una pubblicazione non finiscono nel repository: si tengono da parte in RITAGLI_FATTI per la prossima.
 
 Uso: python scripts/ritagli/ritaglia.py public/ritagli   (servono NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
      python scripts/ritagli/ritaglia.py <cartella> --file foto1.webp foto2.webp   (prova su foto locali)
@@ -17,6 +18,7 @@ import io
 import json
 import os
 import pathlib
+import shutil
 import sys
 import urllib.request
 
@@ -28,10 +30,11 @@ from scipy import ndimage
 # BiRefNet, licenza MIT, nella versione leggera pubblicata dal progetto rembg
 MODELLO = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"
 CACHE = pathlib.Path(os.environ.get("RITAGLI_CACHE", ".ritagli-cache"))
+FATTI = pathlib.Path(os.environ["RITAGLI_FATTI"]) if os.environ.get("RITAGLI_FATTI") else None
 LATO = 1024
 MEDIA = np.array([0.485, 0.456, 0.406], np.float32)
 SCARTO = np.array([0.229, 0.224, 0.225], np.float32)
-ALTEZZA_MAX, LARGHEZZA_MAX = 900, 900
+ALTEZZA_MAX, LARGHEZZA_MAX = 760, 760
 # cambia questo numero quando cambiano le regole: i ritagli gia' fatti si rifanno
 VERSIONE = 1
 
@@ -142,7 +145,7 @@ def lavora(sessione, img: Image.Image, cartella: pathlib.Path, nome: str) -> tup
     voce: dict = {}
     for f, coda in zip(figure, ["", "-retro"]):
         r = ritaglia(img, f)
-        r.save(cartella / f"{nome}{coda}.webp", quality=84, alpha_quality=90, method=6)
+        r.save(cartella / f"{nome}{coda}.webp", quality=80, alpha_quality=85, method=6)
         if coda:
             voce["retro"] = {"w": r.width, "h": r.height}
         else:
@@ -156,6 +159,27 @@ def capi_in_vendita() -> list[tuple[str, str]]:
     return [(r["id"], r["images"][0]) for r in righe if r["images"]]
 
 
+def leggi_indice(cartella: pathlib.Path | None) -> dict:
+    f = cartella / "indice.json" if cartella else None
+    return json.loads(f.read_text()) if f and f.exists() else {}
+
+
+def nomi_file(nome: str, voce: dict) -> list[str]:
+    return [] if "no" in voce else [f"{nome}.webp"] + ([f"{nome}-retro.webp"] if "retro" in voce else [])
+
+
+def gia_fatto(nome: str, foto: str, cartella: pathlib.Path) -> dict | None:
+    """Il ritaglio di questa stessa foto, dal repository (che ha la precedenza: li' si scarta a mano) o dall'ultima volta."""
+    for da in (cartella, FATTI):
+        voce = leggi_indice(da).get(nome)
+        if voce and voce["foto"] == foto and voce["v"] == VERSIONE and all((da / f).exists() for f in nomi_file(nome, voce)):
+            if da != cartella:
+                for f in nomi_file(nome, voce):
+                    shutil.copy(da / f, cartella / f)
+            return voce
+    return None
+
+
 def main() -> None:
     cartella = pathlib.Path(sys.argv[1])
     cartella.mkdir(parents=True, exist_ok=True)
@@ -163,13 +187,10 @@ def main() -> None:
         da_fare = [(pathlib.Path(f).parent.name + "-" + pathlib.Path(f).stem, f) for f in sys.argv[sys.argv.index("--file") + 1 :]]
     else:
         da_fare = capi_in_vendita()
-    f_indice = cartella / "indice.json"
-    prima = json.loads(f_indice.read_text()) if f_indice.exists() else {}
     indice, sessione = {}, None
     for nome, foto in da_fare:
-        vecchia = prima.get(nome)
-        if vecchia and vecchia["foto"] == foto and vecchia["v"] == VERSIONE:
-            indice[nome] = vecchia
+        if voce := gia_fatto(nome, foto, cartella):
+            indice[nome] = voce
             continue
         sessione = sessione or modello()
         try:
@@ -181,11 +202,14 @@ def main() -> None:
         # si ricorda anche lo scarto ("no"), cosi' non si rifa' ogni volta
         indice[nome] = {"foto": foto, "v": VERSIONE, **(voce or {"no": ", ".join(problemi)})}
         print(f"{nome}: {'ok' if voce else 'scartato, ' + ', '.join(problemi)}", flush=True)
-    f_indice.write_text(json.dumps(indice, ensure_ascii=False, indent=1) + "\n")
-    tenuti = {f"{n}{c}.webp" for n, v in indice.items() if "no" not in v for c in (["", "-retro"] if "retro" in v else [""])}
+    (cartella / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=1) + "\n")
+    tenuti = {f for nome, voce in indice.items() for f in nomi_file(nome, voce)}
     for f in cartella.glob("*.webp"):  # capi venduti o tolti
         if f.name not in tenuti:
             f.unlink()
+    if FATTI:
+        shutil.rmtree(FATTI, ignore_errors=True)
+        shutil.copytree(cartella, FATTI)
     print(f"{len(tenuti)} ritagli buoni su {len(da_fare)} capi")
 
 

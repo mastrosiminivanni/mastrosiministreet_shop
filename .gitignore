@@ -57,3 +57,4 @@ playwright-report/
 /agente-vinted/log/
 !/agente-vinted/.env.example
 .ritagli-cache/
+.ritagli-fatti/

@@ -53,10 +53,7 @@ export function AnnuncioTappa() {
 
   const oggi = now ? iso(now) : "";
   const tappa = now
-    ? SPECIAL_STOPS.filter(
-        (s) =>
-          s.date >= oggi && s.date <= iso(new Date(now.getTime() + ANTICIPO_GIORNI * MS_GIORNO)),
-      )
+    ? SPECIAL_STOPS.filter((s) => s.date >= oggi && s.date <= iso(new Date(now.getTime() + ANTICIPO_GIORNI * MS_GIORNO)))
         .sort((a, b) => a.date.localeCompare(b.date))
         .find((s) => {
           if (s.date > oggi) return true;
@@ -116,13 +113,8 @@ export function AnnuncioTappa() {
   const data = new Date(y, m - 1, d);
   const inizioOggi = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const giorni = Math.round((data.getTime() - inizioOggi.getTime()) / MS_GIORNO);
-  const dataLeggibile = new Intl.DateTimeFormat("it-IT", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(data);
-  const orario =
-    tappa.start && tappa.end ? `dalle ${oraBreve(tappa.start)} alle ${oraBreve(tappa.end)}` : null;
+  const dataLeggibile = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(data);
+  const orario = tappa.start && tappa.end ? `dalle ${oraBreve(tappa.start)} alle ${oraBreve(tappa.end)}` : null;
   const conto = giorni === 0 ? "Oggi" : giorni === 1 ? "Domani" : `Mancano ${giorni} giorni`;
   // "Domenica 18 ottobre: siamo a" e sotto il cartello del paese
   const titolo = giorni === 0 ? "Oggi siamo a" : `${dataLeggibile}: siamo a`;
@@ -154,9 +146,7 @@ export function AnnuncioTappa() {
         </button>
         <p className="pr-12 font-semibold">Tappa speciale. {conto}</p>
         <h2 id="annuncio-tappa" className="mt-3">
-          <span className="block text-2xl font-bold leading-tight first-letter:uppercase">
-            {titolo}{" "}
-          </span>
+          <span className="block text-2xl font-bold leading-tight first-letter:uppercase">{titolo} </span>
           <Cartello nome={tappa.town} className="mt-3 max-w-full text-[min(9.2vw,2.9rem)]" />
         </h2>
         <p className="mt-4 text-lg font-semibold leading-snug">

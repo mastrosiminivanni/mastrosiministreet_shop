@@ -202,6 +202,8 @@ html[data-scena] .palco[data-capi] .senza-scena { display: none; }
   .palco-frase { top: clamp(1rem, 4vh, 2.5rem); font-size: clamp(2.6rem, 5.4vw, 4.6rem); }
   .pali { height: 24rem; }
 }
+/* su schermi larghi ma non troppo i cartellini in fila si toccherebbero */
+@media (min-width: 64rem) and (max-width: 74rem) { .cartellino-testo > :last-child { font-size: 0.72rem; padding-inline: 0.5rem; } }
 
 /* Dalla card alla scheda: la foto toccata si ingrandisce e va al suo posto, il resto della pagina sfuma */
 ::view-transition-group(.capo) {

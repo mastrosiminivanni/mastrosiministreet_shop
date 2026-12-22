@@ -12,12 +12,7 @@ export function TodayBanner() {
   const oggi = useTodayStop()?.market?.slug;
   return (
     <section className="mt-12 bg-lamina text-inchiostro md:mt-20" aria-labelledby="oggi-titolo">
-      <div
-        className={clsx(
-          pagina,
-          "grid gap-10 py-10 md:grid-cols-[3fr_2fr] md:items-end md:gap-16 md:py-16",
-        )}
-      >
+      <div className={clsx(pagina, "grid gap-10 py-10 md:grid-cols-[3fr_2fr] md:items-end md:gap-16 md:py-16")}>
         <OggiAlFurgone settimana />
 
         {/* L'orario della settimana, come alla fermata: oggi è acceso */}
