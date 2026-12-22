@@ -120,7 +120,7 @@ export function Palco({ capi, children }: { capi: Product[]; children: React.Rea
           <div
             className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${pronto ? "opacity-100" : "opacity-0"}`}
           >
-            <SceneBoundary fallback={<SenzaScena />}>
+            <SceneBoundary fallback={<SenzaScena torna={() => setPronto(false)} />}>
               <HeroScene
                 capi={ritagli}
                 scorso={scorso}
@@ -188,10 +188,12 @@ export function Palco({ capi, children }: { capi: Product[]; children: React.Rea
   );
 }
 
-/** Il 3D si è rotto a metà: si toglie lo scorrimento in più, che senza scena sarebbe una pagina ferma. */
-function SenzaScena() {
+/** Il 3D si è rotto a metà: torna l'immagine e si toglie lo scorrimento in più, che senza scena sarebbe una pagina ferma. */
+function SenzaScena({ torna }: { torna: () => void }) {
   useEffect(() => {
     delete document.documentElement.dataset.scena;
+    torna();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una volta sola, quando compare
   }, []);
   return null;
 }

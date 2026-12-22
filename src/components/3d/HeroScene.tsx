@@ -23,6 +23,7 @@ import { Lampadine } from "./Lampadine";
 import { apriPortiera, staccaPortiera } from "./portiera";
 import { regiaCamera, regiaCapo, regiaFurgone, type PosaCapo, type Schermo } from "./regia";
 import { SceneCanvas } from "./SceneBase";
+import { SceneBoundary } from "./SceneBoundary";
 import { applicaTemaFurgone } from "./temaFurgone";
 import { annunciaFurgonePronto, MODEL_CENTER_X, MODEL_SCALE, WHEEL_R } from "./Van";
 
@@ -309,17 +310,20 @@ function Scena({ capi, scorso, posto, sopra, cartellini }: Spettacolo) {
         accese={lampadine}
       />
       {capi.map((capo, i) => (
-        <Suspense key={capo.src} fallback={null}>
-          <CapoInVolo
-            capo={capo}
-            indice={i}
-            posa={() => regiaCapo(p.current, i, capi.length, schermo.current)}
-            luce={luce}
-            sopra={sopra}
-            ombraTerra={ombraTerra}
-            dopo={aggancia(i)}
-          />
-        </Suspense>
+        // se una foto non arriva manca solo quel capo, il resto della scena va avanti
+        <SceneBoundary key={capo.src} fallback={null}>
+          <Suspense fallback={null}>
+            <CapoInVolo
+              capo={capo}
+              indice={i}
+              posa={() => regiaCapo(p.current, i, capi.length, schermo.current)}
+              luce={luce}
+              sopra={sopra}
+              ombraTerra={ombraTerra}
+              dopo={aggancia(i)}
+            />
+          </Suspense>
+        </SceneBoundary>
       ))}
     </>
   );
