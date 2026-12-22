@@ -20,8 +20,8 @@ export function Hero({ capi }: { capi: Product[] }) {
             Mastrosimini <span className="block text-oro">Street Shop</span>
           </h1>
           <p className="mt-3 text-[1.05rem] font-medium leading-snug text-bianco/90 text-pretty sm:max-w-[32rem] largo:mt-5 largo:max-w-[24rem] largo:text-xl largo:leading-snug">
-            Abbigliamento uomo nuovo, street e oversize, dai 25€, nei mercati della provincia di
-            Bari. <span className="senza-scena">Quando lo trovi, è tuo. Domani chissà.</span>
+            Abbigliamento uomo nuovo, street e oversize, dai 25€, in provincia di Bari.{" "}
+            <span className="senza-scena">Quando lo trovi, è tuo. Domani chissà.</span>
           </p>
         </div>
 

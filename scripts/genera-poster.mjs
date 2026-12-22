@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 const base = process.argv[2] ?? "http://localhost:3400";
 const formati = [
-  { nome: "poster-mobile", viewport: { width: 420, height: 900 }, scala: 2, forma: 4 / 5 },
+  { nome: "poster-mobile", viewport: { width: 420, height: 900 }, scala: 1.75, forma: 4 / 5 },
   { nome: "poster-desktop", viewport: { width: 1540, height: 756 }, scala: 1.25, forma: 11 / 5 },
 ];
 const temi = [
@@ -56,7 +56,7 @@ for (const { tema, suffisso } of temi)
     }, f.forma);
     const png = await page.screenshot({ omitBackground: true, clip });
     await sharp(png)
-      .webp({ quality: 80, alphaQuality: 85, effort: 6 })
+      .webp({ quality: 64, alphaQuality: 80, effort: 6 })
       .toFile(`public/brand/${f.nome}${suffisso}.webp`);
     console.log(f.nome + suffisso, clip);
     await ctx.close();
