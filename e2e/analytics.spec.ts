@@ -25,3 +25,18 @@ test.describe("Google Analytics", () => {
     expect(richieste.some((u) => u.includes("googletagmanager.com"))).toBe(false);
   });
 });
+
+test("le statistiche già accettate aspettano la pagina: partono al primo gesto", async ({ page }) => {
+  const richieste: string[] = [];
+  await page.route(/googletagmanager\.com|google-analytics\.com|clarity\.ms/, (r) => {
+    richieste.push(r.request().url());
+    return r.fulfill({ status: 200, body: "" });
+  });
+  await page.addInitScript(() => localStorage.setItem("ms-consent", "granted"));
+  await page.goto("/contatti");
+  await page.waitForTimeout(1000);
+  expect(richieste).toEqual([]);
+  await page.keyboard.press("Tab");
+  await expect.poll(() => richieste.some((u) => u.includes("clarity.ms/tag/"))).toBe(true);
+  expect(richieste.some((u) => u.includes("gtag/js"))).toBe(true);
+});

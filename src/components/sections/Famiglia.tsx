@@ -16,7 +16,7 @@ export function Famiglia() {
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-tag md:aspect-[3/2]">
         <Image
-          src={asset("/foto/banco.jpg")}
+          src={asset("/foto/banco.webp")}
           alt="Gianfranco e Vanni dietro il banco del mercato"
           fill
           sizes="(max-width: 768px) 100vw, 60vw"

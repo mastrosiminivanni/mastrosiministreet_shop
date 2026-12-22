@@ -1,4 +1,5 @@
-import { BUCKET_FOTO, getSupabase, supabaseConfigurato } from "@/lib/supabase";
+import { BUCKET_FOTO, supabaseConfigurato } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase-client";
 import { VINTED_URL } from "@/data/markets";
 import { slugDa } from "@/lib/seo-capo";
 import { normalizzaVinted } from "@/lib/vinted";
