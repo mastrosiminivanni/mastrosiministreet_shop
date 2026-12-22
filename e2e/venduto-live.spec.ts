@@ -34,5 +34,8 @@ test("la pagina del capo venduto non offre più i pulsanti per scrivere", async 
   const primo = cat.items[0];
   await page.goto(`/shop/${primo.url.split("/shop/")[1]}`);
   await expect(page.getByText(/Venduto: ti è scappato/)).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole("link", { name: "Scrivici su Instagram" })).toHaveCount(1); // solo quello fisso in basso
+  // nella scheda di un capo la barra in basso è quella del capo: da venduto porta agli altri capi, non alla chat
+  await expect(page.getByRole("link", { name: "Scrivici su Instagram" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Tienilo da parte/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Guarda gli altri capi" })).toBeVisible();
 });

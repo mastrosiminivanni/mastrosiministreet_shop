@@ -6,13 +6,13 @@ import { useEffect } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import { MARKETS, mapsUrl } from "@/data/markets";
 
-/** Pin tondo oro con il numero del giorno (1 = lunedì … 6 = sabato). */
-const pin = (n: number, active: boolean) =>
+/** Etichetta con il giorno ("Lun"), come le righe del calendario accanto; quella scelta è oro pieno. */
+const pin = (giorno: string, active: boolean) =>
   L.divIcon({
     className: "pin-furgone",
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    html: `<div style="width:34px;height:34px;border-radius:50%;background:#d4a85c;color:#0c0c0c;font:800 15px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid ${active ? "#fff" : "#0c0c0c"};box-shadow:0 0 0 2px #d4a85c">${n}</div>`,
+    iconSize: [54, 34],
+    iconAnchor: [27, 41],
+    html: `<div class="pin" data-scelto="${active}">${giorno}</div>`,
   });
 
 function FlyTo({ slug }: { slug: string }) {
@@ -28,18 +28,19 @@ function FlyTo({ slug }: { slug: string }) {
 export default function MarketMap({ selected, onSelect }: { selected: string; onSelect: (slug: string) => void }) {
   const bounds = L.latLngBounds(MARKETS.map((m) => [m.lat, m.lng] as [number, number]));
   return (
-    <div className="mappa h-[360px] w-full overflow-hidden rounded-tag border-2 border-oro sm:h-[460px]">
+    <div className="mappa isolate h-[360px] w-full overflow-hidden rounded-tag sm:h-[520px]">
       <MapContainer bounds={bounds} boundsOptions={{ padding: [30, 30] }} scrollWheelZoom={false} className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <FlyTo slug={selected} />
-        {MARKETS.map((m, i) => (
+        {MARKETS.map((m) => (
           <Marker
             key={m.slug}
             position={[m.lat, m.lng]}
-            icon={pin(i + 1, m.slug === selected)}
+            icon={pin(m.dayName.slice(0, 3), m.slug === selected)}
+            zIndexOffset={m.slug === selected ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(m.slug) }}
             keyboard
             title={`${m.dayName}: ${m.town}`}

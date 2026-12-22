@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import clsx from "clsx";
+import { InstagramLogo, Plus } from "@phosphor-icons/react/dist/ssr";
+import { linkTesto, pagina, pulsante } from "@/components/ui/pulsanti";
 import { Dato } from "@/components/legal/Segnaposto";
 import { AZIENDA, dato } from "@/data/azienda";
 import {
@@ -25,7 +28,7 @@ const faq = (vinted: string) => [
         Ci sono tre modi. <strong>Al furgone:</strong> vieni nel mercato del giorno, provi e porti a
         casa. <strong>Su Instagram:</strong> scrivici in chat con il nome del capo e ci mettiamo
         d&apos;accordo. <strong>Su Vinted:</strong> trovi i nostri capi sul{" "}
-        <a href={vinted} target="_blank" rel="noopener noreferrer" className="text-oro underline">
+        <a href={vinted} target="_blank" rel="noopener noreferrer" className={linkTesto}>
           profilo Vinted
         </a>
         ; se non c&apos;è la taglia che cerchi, chiedicela su Instagram e la carichiamo noi per te.
@@ -52,7 +55,7 @@ const faq = (vinted: string) => [
     r: (
       <>
         Lo trovi in{" "}
-        <Link href="/dove-siamo" className="text-oro underline">
+        <Link href="/dove-siamo" className={linkTesto}>
           Dove siamo
         </Link>
         : il paese del giorno, il punto e la mappa.
@@ -127,60 +130,56 @@ export default async function ContattiPage() {
     })),
   };
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className={clsx(pagina, "grid gap-12 pt-6 md:grid-cols-[2fr_3fr] md:gap-16 md:pt-10")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <h1 className="titolo text-4xl sm:text-6xl">Scrivici</h1>
-      <p className="mt-3 text-lg">Il modo più veloce per parlare con noi è Instagram.</p>
-
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <a
-          href={INSTAGRAM_DM_URL}
-          rel="noopener"
-          className="rounded-tag bg-oro px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-tinta hover:brightness-110"
-        >
-          {CTA_INSTAGRAM}
-        </a>
-        <a
-          href={INSTAGRAM_URL}
-          rel="noopener"
-          className="rounded-tag border-2 border-oro px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-oro hover:bg-oro hover:text-tinta"
-        >
-          @mastrosiministreet_shop
-        </a>
-      </div>
-      {email && (
-        <p className="mt-4 text-bianco/80">
-          Email:{" "}
-          <a className="text-oro underline" href={`mailto:${email}`}>
-            {email}
+      <div className="md:sticky md:top-20 md:self-start">
+        <h1 className="titolo text-[2.6rem] sm:text-6xl">Scrivici</h1>
+        <p className="mt-3 text-lg text-bianco/90">Il modo più veloce per parlare con noi è Instagram.</p>
+        <div className="mt-6 flex flex-col gap-3">
+          <a href={INSTAGRAM_DM_URL} rel="noopener" className={pulsante.pieno}>
+            <InstagramLogo size={24} weight="bold" aria-hidden="true" />
+            {CTA_INSTAGRAM}
           </a>
-        </p>
-      )}
-
-      <h2 className="titolo mt-12 text-3xl">Domande frequenti</h2>
-      <div className="mt-4 divide-y divide-white/15 border-y border-white/15">
-        {FAQ.map((f) => (
-          <details key={f.d} className="group py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-              {f.d}
-              <span
-                aria-hidden="true"
-                className="text-2xl text-oro transition-transform group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <p className="mt-3 leading-relaxed text-bianco/85">{f.r}</p>
-          </details>
-        ))}
+          <a href={INSTAGRAM_URL} rel="noopener" className={pulsante.linea}>
+            @mastrosiministreet_shop
+          </a>
+        </div>
+        {email && (
+          <p className="mt-5 text-bianco/85">
+            Email:{" "}
+            <a className={linkTesto} href={`mailto:${email}`}>
+              {email}
+            </a>
+          </p>
+        )}
       </div>
-      <p className="mt-8 text-sm text-bianco/60">
-        Dati dell&apos;azienda e note legali:{" "}
-        <Link href="/legal/note-legali/" className="text-oro underline">
-          Note legali
-        </Link>
-        . {!email && <Dato v={AZIENDA.email} />}
-      </p>
+
+      <div>
+        <h2 className="titolo text-[1.7rem] sm:text-4xl">Domande frequenti</h2>
+        <div className="mt-4 divide-y divide-white/15 border-y border-white/15">
+          {FAQ.map((f) => (
+            <details key={f.d} className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-bold leading-snug hover:text-oro">
+                {f.d}
+                <Plus
+                  size={22}
+                  weight="bold"
+                  aria-hidden="true"
+                  className="shrink-0 text-oro transition-transform group-open:rotate-45"
+                />
+              </summary>
+              <p className="max-w-2xl pb-5 leading-relaxed text-bianco/85">{f.r}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-6 text-[0.95rem] text-bianco/80">
+          Dati dell&apos;azienda e note legali:{" "}
+          <Link href="/legal/note-legali/" className={linkTesto}>
+            Note legali
+          </Link>
+          . {!email && <Dato v={AZIENDA.email} />}
+        </p>
+      </div>
     </main>
   );
 }

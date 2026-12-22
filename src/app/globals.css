@@ -5,9 +5,13 @@
   --nero: #0c0c0c;
   --oro: #d4a85c;
   --crema: #f0ebe1;
-  --bianco: #ffffff;
+  /* testo principale: nel tema scuro è il crema del brand, non il bianco puro */
+  --bianco: #f0ebe1;
+  --color-white: #f0ebe1;
   /* colore del contenuto che sta sopra l'oro (testo dei pulsanti, chip) */
   --tinta: #0c0c0c;
+  /* pannelli appena sollevati dallo sfondo */
+  --banco: #181613;
   /* inchiostro fisso, per la "targa" color crema */
   --inchiostro: #0c0c0c;
   --strada-fondo: #161616;
@@ -22,6 +26,7 @@
   --oro: #8a6414;
   --tinta: #ffffff;
   --color-white: #141414;
+  --banco: #ffffff;
   --strada-fondo: #d9d6ce;
   --strada-bordo: #bdb9ae;
   --map-filter: none;
@@ -34,8 +39,11 @@
   --color-bianco: var(--bianco);
   --color-tinta: var(--tinta);
   --color-inchiostro: var(--inchiostro);
+  --color-banco: var(--banco);
+  /* oro pieno del brand per pulsanti, pillole prezzo e fasce: uguale nei due temi, sempre con testo inchiostro */
+  --color-lamina: #d4a85c;
   --font-sans: var(--font-poppins), system-ui, sans-serif;
-  --radius-tag: 4px;
+  --radius-tag: 6px;
 }
 
 html {
@@ -59,7 +67,65 @@ body {
   text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 0.95;
+  text-wrap: balance;
 }
+
+/* Cartello di località, come quelli all'ingresso dei paesi: fondo chiaro, filo nero, nome in maiuscolo.
+   È il segno del sito: dice in che paese siamo oggi. Barrato = da lì siamo già andati via. */
+.cartello {
+  display: inline-block;
+  padding: 0.42em 0.7em 0.38em;
+  border-radius: 0.34em;
+  background-color: #f0ebe1;
+  color: #0c0c0c;
+  box-shadow: inset 0 0 0 0.09em #f0ebe1, inset 0 0 0 0.17em #0c0c0c;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.cartello[data-finito="true"] {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.12em),
+    #d4a85c calc(50% - 0.12em) calc(50% + 0.12em),
+    transparent calc(50% + 0.12em)
+  );
+}
+/* i due pali: finiscono dietro il furgone, sul bordo della strada */
+.pali {
+  position: absolute;
+  z-index: -1;
+  inset: 40% 22% auto;
+  height: 13rem;
+  border-inline: 5px solid #8b857a;
+}
+@media (min-width: 64rem) {
+  .pali { height: 22rem; }
+}
+
+/* Lo stand: i capi sono appesi alla sbarra e dondolano quando la si fa scorrere (--dondolo lo scrive lo script) */
+.appeso {
+  transform: rotate(calc(var(--dondolo, 0) * 1deg));
+  transform-origin: 50% 0;
+  transition: transform 0.9s cubic-bezier(0.3, 1.9, 0.5, 0.9);
+}
+
+/* Finestra dei filtri: su telefono sale dal basso */
+.foglio {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 86dvh;
+  overscroll-behavior: contain;
+}
+.foglio::backdrop { background: rgb(0 0 0 / 0.65); }
+@media (prefers-reduced-motion: no-preference) {
+  .foglio[open] { animation: sali 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes sali { from { transform: translateY(3rem); opacity: 0; } }
 
 /* Focus visibile ovunque (oro su nero) */
 :focus-visible {
@@ -81,14 +147,6 @@ body {
   border-block: 1px solid var(--strada-bordo);
 }
 
-/* Animazione "stampa" del tondo prezzo */
-@keyframes stampa {
-  0% { transform: scale(1.6) rotate(-12deg); opacity: 0; }
-  60% { transform: scale(0.95) rotate(2deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0); }
-}
-.stampa { animation: stampa 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -102,8 +160,30 @@ body {
 .mappa .leaflet-tile-pane { filter: var(--map-filter); }
 .mappa .leaflet-container { background: var(--nero); font-family: var(--font-poppins), sans-serif; }
 .mappa .leaflet-popup-content-wrapper, .mappa .leaflet-popup-tip { background: var(--nero); color: var(--bianco); border: 1px solid var(--oro); border-radius: 4px; }
-.mappa a { color: var(--oro); }
+.mappa .leaflet-container a { color: var(--oro); }
+.mappa .leaflet-container .leaflet-control-attribution { background: var(--nero); color: var(--bianco); }
+.mappa .leaflet-container .leaflet-bar a { background: var(--banco); color: var(--bianco); border-color: var(--strada-bordo); }
 .pin-furgone { background: none; border: 0; }
+.pin {
+  position: relative;
+  border-radius: 6px;
+  background: #f0ebe1;
+  color: #0c0c0c;
+  box-shadow: 0 0 0 1.5px #0c0c0c;
+  font: 700 15px/34px var(--font-poppins), sans-serif;
+  text-align: center;
+}
+.pin::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top-color: #f0ebe1;
+  border-bottom-width: 0;
+}
+.pin[data-scelto="true"] { background: #d4a85c; color: #0c0c0c; }
+.pin[data-scelto="true"]::after { border-top-color: #d4a85c; }
 
 /* Mentre l'annuncio della tappa è aperto, il banner dei cookie aspetta (compare appena lo si chiude) */
 html[data-annuncio="aperto"] [role="dialog"][aria-label="Cookie"] {

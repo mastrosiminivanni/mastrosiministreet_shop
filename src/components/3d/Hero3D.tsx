@@ -22,7 +22,7 @@ function PosterTema({ chiaro, nascosto }: { chiaro: boolean; nascosto: boolean }
     <picture
       className={`${chiaro ? "solo-chiaro" : "solo-scuro"} pointer-events-none absolute inset-0 transition-opacity duration-500 ${nascosto ? "opacity-0" : "opacity-100"}`}
     >
-      <source media="(min-width: 768px)" srcSet={asset(`/brand/poster-desktop${suffisso}.webp`)} />
+      <source media="(min-width: 1024px)" srcSet={asset(`/brand/poster-desktop${suffisso}.webp`)} />
       <img
         src={asset(`/brand/poster-mobile${suffisso}.webp`)}
         alt={chiaro ? "" : "Il furgone di Mastrosimini Street Shop: nero e oro"}
@@ -30,7 +30,7 @@ function PosterTema({ chiaro, nascosto }: { chiaro: boolean; nascosto: boolean }
         width={780}
         height={600}
         fetchPriority="high"
-        className="h-full w-full object-contain md:object-cover"
+        className="h-full w-full object-cover sm:max-lg:mx-auto sm:max-lg:w-auto sm:max-lg:object-contain sm:max-lg:[mask-image:linear-gradient(90deg,transparent,#000_14%,#000_84%,transparent)]"
       />
     </picture>
   );

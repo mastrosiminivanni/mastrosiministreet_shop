@@ -21,8 +21,8 @@ export function Foto({
 }) {
   if (src) {
     return (
-      <div className={clsx("relative overflow-hidden rounded-tag border border-white/10", ratio, className)}>
-        <Image src={src.startsWith("/") ? asset(src) : src} alt={alt} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" style={{ objectPosition: posizione }} />
+      <div className={clsx("relative overflow-hidden rounded-tag", ratio, className)}>
+        <Image src={src.startsWith("/") ? asset(src) : src} alt={alt} fill sizes="(max-width: 1152px) 100vw, 1104px" className="object-cover" style={{ objectPosition: posizione }} />
       </div>
     );
   }

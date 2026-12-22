@@ -3,13 +3,16 @@ import { descrizioneBreve, titoloCapo } from "@/lib/seo-capo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PlateBadge } from "@/components/ui/PlateBadge";
-import { PriceBadge } from "@/components/ui/PriceBadge";
-import { ProductActions } from "@/components/shop/ProductActions";
+import clsx from "clsx";
+import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
+import { PrendiCapo } from "@/components/shop/PrendiCapo";
+import { pagina } from "@/components/ui/pulsanti";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductGallery } from "@/components/shop/ProductGallery";
-import { CATEGORY_LABEL, etichettaTaglie, isLastPiece, isSoldOut, isUnique } from "@/data/products";
-import { getProductBySlug, getProducts } from "@/lib/catalog";
+import { etichettaTaglie, isLastPiece, isSoldOut, isUnique } from "@/data/products";
+import { getProductBySlug, getProducts, getVintedUrl } from "@/lib/catalog";
+import { nomeReparto, repartoDi } from "@/lib/reparti";
+import { destinazioneVinted } from "@/lib/vinted";
 import { NEGOZIO_ID, SITE_NAME, SITE_URL } from "@/data/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -40,20 +43,12 @@ export default async function ProductPage({ params }: Props) {
   const p = await getProductBySlug((await params).slug);
   if (!p) notFound();
 
-  // Abbinamenti: felpe/camicie suggeriscono pantaloni e viceversa.
-  const èSotto = p.category === "pantaloni" || p.category === "jeans";
-  const wantPants = !èSotto;
-  const tutti = await getProducts();
-  const matches = tutti
-    .filter(
-      (x) =>
-        x.slug !== p.slug &&
-        !isSoldOut(x) &&
-        (wantPants
-          ? ["pantaloni", "jeans"].includes(x.category)
-          : ["felpa", "camicia", "maglia", "cardigan"].includes(x.category)),
-    )
+  // Abbinamenti: a un pantalone si abbina un sopra, a tutto il resto un pantalone.
+  const èSotto = repartoDi(p) === "pantaloni";
+  const matches = (await getProducts())
+    .filter((x) => x.slug !== p.slug && !isSoldOut(x) && (repartoDi(x) === "pantaloni") !== èSotto)
     .slice(0, 4);
+  const vinted = destinazioneVinted(p, await getVintedUrl());
 
   // Dati strutturati "Prodotto" solo per i capi veri (con foto vere): niente dati finti per Google.
   const foto = p.images.filter((i) => !i.startsWith("placeholder:"));
@@ -67,7 +62,7 @@ export default async function ProductPage({ params }: Props) {
           image: foto.map((f) => (f.startsWith("http") ? f : `${SITE_URL}${f}`)),
           sku: p.id,
           url: `${SITE_URL}/shop/${p.slug}/`,
-          category: CATEGORY_LABEL[p.category],
+          category: nomeReparto(repartoDi(p)),
           size: etichettaTaglie(p),
           audience: { "@type": "PeopleAudience", suggestedGender: "male" },
           ...(Object.keys(p.measurements).length > 0 && {
@@ -102,7 +97,7 @@ export default async function ProductPage({ params }: Props) {
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6">
+    <main className={clsx(pagina, "pt-3 md:pt-6")}>
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -113,87 +108,86 @@ export default async function ProductPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(briciole) }}
       />
-      <nav aria-label="Percorso" className="mb-4 text-sm text-bianco/70">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          <li>
+      <nav aria-label="Percorso" className="text-[0.95rem] text-bianco/80">
+        <ol className="flex items-center gap-2 whitespace-nowrap">
+          <li className="hidden md:block">
             <Link href="/" className="hover:text-oro">
               Home
             </Link>
           </li>
-          <li aria-hidden="true">/</li>
+          <li aria-hidden="true" className="hidden md:block">/</li>
           <li>
-            <Link href="/shop/" className="hover:text-oro">
+            <Link href="/shop/" className="flex min-h-11 items-center gap-1 hover:text-oro">
+              <CaretLeft size={16} weight="bold" className="md:hidden" aria-hidden="true" />
               Cosa c&apos;è nel furgone
             </Link>
           </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="text-bianco">
+          <li aria-hidden="true" className="hidden md:block">/</li>
+          <li aria-current="page" className="hidden min-w-0 truncate md:block">
             {p.title}
           </li>
         </ol>
       </nav>
-      <div className="grid gap-8 md:grid-cols-2">
-        <div className="relative mx-auto w-full max-w-sm md:max-w-none">
+      <div className="mt-1 grid grid-cols-[minmax(0,1fr)] gap-4 md:mt-3 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
+        <div className="-mx-4 sm:-mx-6 md:mx-0">
           <ProductGallery product={p} />
-          <PriceBadge price={p.price} size="lg" className="absolute right-3 top-3" />
         </div>
-        <div>
-          <PlateBadge>{CATEGORY_LABEL[p.category]}</PlateBadge>
-          <h1 className="titolo mt-3 text-3xl sm:text-5xl">{p.title}</h1>
-          {p.isExample && (
-            <p className="mt-2 text-xs font-bold uppercase text-oro">Prodotto di esempio</p>
-          )}
-          <LiveStato id={p.id} daFile={p.daFile} venduto={<p className="mt-3 font-semibold">Venduto</p>}>
-            <p className="mt-3 font-semibold">
-              {isSoldOut(p)
-                ? "Venduto"
-                : isLastPiece(p)
-                  ? "Ultimo pezzo"
-                  : isUnique(p)
-                    ? "Pezzo unico: quando lo trovi, è tuo. Domani chissà."
-                    : p.tutteLeTaglie
-                      ? "Disponibile in tutte le taglie."
-                      : `Disponibili: ${p.stock}`}
+        <div className="md:sticky md:top-20 md:self-start">
+          <h1 className="text-[1.6rem] font-bold leading-tight tracking-tight sm:text-4xl">{p.title}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="rounded-full bg-lamina px-4 py-1.5 text-2xl font-extrabold leading-none tracking-tight text-inchiostro sm:text-3xl">
+              <span className="sr-only">Prezzo </span>
+              {p.price}€
             </p>
-          </LiveStato>
-          <dl className="mt-6 divide-y divide-white/10 border-y border-white/10 text-sm">
-            <div className="flex justify-between gap-4 py-3">
-              <dt className="text-bianco/70">Taglia</dt>
-              <dd className="font-semibold">{etichettaTaglie(p)}</dd>
-            </div>
-            {Object.entries(p.measurements).map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 py-3">
-                <dt className="capitalize text-bianco/70">{k}</dt>
-                <dd className="font-semibold">{v} cm</dd>
-              </div>
-            ))}
-          </dl>
-          {p.description && (
-            <p className="mt-6 whitespace-pre-line leading-relaxed text-bianco/85">{p.description}</p>
-          )}
-          <div className="mt-6">
-            <LiveStato
-              id={p.id}
-              daFile={p.daFile}
-              venduto={
-                <p className="rounded-tag border border-white/20 p-4 font-semibold">
-                  Venduto: ti è scappato! Guarda gli altri capi nel furgone.
-                </p>
-              }
-            >
-              <ProductActions product={p} />
+            <LiveStato id={p.id} daFile={p.daFile} venduto={<p className="font-semibold">Venduto</p>}>
+              <p className="font-semibold">
+                {isSoldOut(p)
+                  ? "Venduto"
+                  : isLastPiece(p)
+                    ? "Ultimo pezzo"
+                    : isUnique(p)
+                      ? "Pezzo unico"
+                      : p.tutteLeTaglie
+                        ? "Nuovo, in tutte le taglie"
+                        : `Ne abbiamo ${p.stock}`}
+              </p>
             </LiveStato>
           </div>
+          {p.isExample && <p className="mt-2 text-sm font-semibold text-oro">Prodotto di esempio</p>}
+
+          <div className="mt-6">
+            <PrendiCapo product={p} vinted={vinted} />
+          </div>
+
+          {p.description && (
+            <div className="mt-6">
+              <h2 className="text-lg font-bold">Com&apos;è fatto</h2>
+              <p className="mt-1.5 whitespace-pre-line leading-relaxed text-bianco/85">{p.description}</p>
+            </div>
+          )}
+          {Object.keys(p.measurements).length > 0 && (
+            <div className="mt-6">
+              <h2 className="text-lg font-bold">Misure</h2>
+              <dl className="mt-1.5 divide-y divide-white/15">
+                {Object.entries(p.measurements).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
+                    <dt className="capitalize text-bianco/80">{k}</dt>
+                    <dd className="font-semibold">{v} cm</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       </div>
       {matches.length > 0 && (
-        <section className="mt-14" aria-labelledby="abbina">
-          <h2 id="abbina" className="titolo text-2xl">
+        <section className="mt-14 md:mt-20" aria-labelledby="abbina">
+          <h2 id="abbina" className="titolo text-[1.7rem] sm:text-4xl">
             Abbinalo con
           </h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">
             {matches.map((m) => (
-              <li key={m.id}>
+              <li key={m.id} className="min-w-0">
                 <ProductCard product={m} />
               </li>
             ))}

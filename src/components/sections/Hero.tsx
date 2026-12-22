@@ -1,49 +1,41 @@
 import Link from "next/link";
+import clsx from "clsx";
 import { Hero3D } from "@/components/3d/Hero3D";
-import { TodayPill } from "./TodayBanner";
+import { pagina, pulsante } from "@/components/ui/pulsanti";
+import { CartelloOggi } from "./CartelloOggi";
 
 /**
- * Su telefono i blocchi stanno in colonna (testo, furgone, pulsanti) e il furgone ha la sua zona: niente sovrapposizioni.
- * Da tablet in su il furgone è dietro al testo, a destra.
+ * Il furgone parcheggiato sotto il cartello del paese di oggi: la prima cosa che si capisce è chi siamo e dove siamo.
+ * Su telefono i blocchi stanno in colonna (nome, testo, furgone, pulsante) e sotto spuntano già i capi.
+ * Da computer il testo sta in alto a sinistra, sopra la strada, e il furgone riempie lo sfondo.
  */
 export function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-nero">
-      <div className="mx-auto flex max-w-5xl flex-col px-4 pb-6 pt-6 md:min-h-[88svh] md:justify-between md:pb-8 md:pt-8">
-        <div>
-          <div>
-            <TodayPill />
+      <div className={clsx(pagina, "flex flex-col pb-4 pt-5 lg:min-h-[min(84svh,48rem)] lg:pb-12 lg:pt-12")}>
+        <h1 className="titolo relative z-10 text-[clamp(2.3rem,12.1vw,5rem)] lg:text-[clamp(3rem,6.6vw,5.1rem)]">
+          Mastrosimini <span className="block text-oro">Street Shop</span>
+        </h1>
+
+        <div className="contents lg:mt-5 lg:block lg:max-w-[22rem]">
+          <p className="relative z-10 mt-3 text-[1.05rem] font-medium leading-snug text-bianco/90 text-pretty sm:max-w-[32rem] lg:mt-0 lg:text-xl lg:leading-snug">
+            Abbigliamento uomo nuovo, street e oversize, dai 25€. Quando lo trovi, è tuo. Domani chissà.
+          </p>
+
+          {/* la scena: cartello dietro, furgone davanti. Su telefono si tagliano i margini vuoti dell'immagine */}
+          <div className="relative -mx-4 mt-3 h-[13.5rem] overflow-hidden sm:-mx-6 sm:h-[23rem] lg:absolute lg:inset-0 lg:m-0 lg:h-auto">
+            <CartelloOggi parte="figura" />
+            <div className="pointer-events-none absolute -inset-x-1 -bottom-[3.6rem] h-[18.5rem] sm:h-[29rem] lg:inset-0 lg:-bottom-[14%] lg:h-auto">
+              <Hero3D />
+            </div>
+            {/* il link sta sopra la scena, nello stesso punto del cartello disegnato */}
+            <CartelloOggi parte="link" />
           </div>
-          <h1 className="titolo mt-3 text-[clamp(2.4rem,11vw,4.5rem)] lg:text-6xl">
-            Mastrosimini{" "}
-            <span className="block text-oro">Street Shop</span>
-          </h1>
-          <p className="mt-3 max-w-sm text-base font-medium text-bianco/90 md:mt-4">
-            Le ultime mode, street e oversize, a prezzi da mercato. Quando lo trovi, è tuo. Domani chissà.
-          </p>
-          <p className="mt-2 max-w-sm text-sm text-bianco/80">
-            Abbigliamento uomo nuovo, dai 25€. Passa al furgone nei mercati della settimana o prenotalo su Instagram.
-          </p>
-        </div>
-
-        {/* zona del furgone: sotto al testo su telefono, sullo sfondo da tablet in su */}
-        <div className="relative -mx-4 mt-2 h-[min(36svh,300px)] md:absolute md:inset-0 md:z-[-10] md:m-0 md:h-auto">
-          <Hero3D />
-        </div>
-
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row md:mt-0">
-          <Link
-            href="/shop"
-            className="rounded-tag bg-oro px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-tinta hover:brightness-110"
-          >
-            Guarda cosa c&apos;è nel furgone
-          </Link>
-          <Link
-            href="/dove-siamo"
-            className="rounded-tag border-2 border-oro px-6 py-4 text-center text-sm font-extrabold uppercase tracking-wide text-oro hover:bg-oro hover:text-tinta"
-          >
-            Dove siamo oggi
-          </Link>
+          <div className="relative z-10 mt-3 lg:mt-7">
+            <Link href="/shop" className={clsx(pulsante.pieno, "w-full")}>
+              Guarda cosa c&apos;è nel furgone
+            </Link>
+          </div>
         </div>
       </div>
     </section>

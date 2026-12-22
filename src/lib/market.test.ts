@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MARKETS } from "@/data/markets";
-import { marketForDate, nextMarket, statusAt, kmTra, chiusureDa, prossimaTappa } from "./market";
+import { marketForDate, nextMarket, statusAt, kmTra, chiusureDa, prossimaTappa, minutiAllaChiusura } from "./market";
 
 // Nota: le date sono create con i campi locali (anno, mese, giorno, ore) come fa romeNow().
 const d = (y: number, m: number, day: number, h = 0, min = 0) => new Date(y, m - 1, day, h, min);
@@ -32,6 +32,12 @@ describe("statusAt (7:00 - 13:00)", () => {
   it("nel pomeriggio è chiuso", () => expect(statusAt(d(2026, 10, 5, 17, 30), "07:00", "13:00")).toBe("chiuso"));
 });
 
+describe("minutiAllaChiusura", () => {
+  it("alle 10:20 mancano 160 minuti alle 13", () => {
+    expect(minutiAllaChiusura(d(2026, 10, 5, 10, 20), "13:00")).toBe(160);
+  });
+});
+
 describe("kmTra", () => {
   it("distanze tra i mercati", () => {
     const paese = (slug: string) => MARKETS.find((m) => m.slug === slug)!;
@@ -51,8 +57,18 @@ describe("chiusure per festa (Natale 2026)", () => {
     expect(marketForDate(d(2027, 1, 8))?.slug).toBe("conversano");
   });
   it("la vigilia non promette un mercato per domani", () => {
-    expect(prossimaTappa(d(2026, 12, 24))).toEqual({ town: "Castellana Grotte", quando: "sabato 26 dicembre" });
-    expect(prossimaTappa(natale)).toEqual({ town: "Castellana Grotte", quando: "domani" });
+    expect(prossimaTappa(d(2026, 12, 24))).toEqual({
+      town: "Castellana Grotte",
+      quando: "sabato 26 dicembre",
+      breve: "Sabato",
+      start: "07:00",
+    });
+    expect(prossimaTappa(natale)).toEqual({
+      town: "Castellana Grotte",
+      quando: "domani",
+      breve: "Domani",
+      start: "07:00",
+    });
     expect(prossimaTappa(d(2027, 1, 2)).quando).toBe("lunedì 4 gennaio");
   });
   it("le chiusure riguardano solo il mercato di quel giorno e poi spariscono", () => {

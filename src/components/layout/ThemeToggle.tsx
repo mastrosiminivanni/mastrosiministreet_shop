@@ -14,7 +14,7 @@ export function ThemeToggle() {
       type="button"
       onClick={() => impostaTema(scuro ? "light" : "dark")}
       aria-label={scuro ? "Passa al tema chiaro" : "Passa al tema scuro"}
-      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 hover:border-oro hover:text-oro"
+      className="flex h-11 w-11 items-center justify-center rounded-full text-bianco/80 hover:text-oro"
     >
       {scuro ? <Sun size={22} aria-hidden="true" /> : <Moon size={22} aria-hidden="true" />}
     </button>

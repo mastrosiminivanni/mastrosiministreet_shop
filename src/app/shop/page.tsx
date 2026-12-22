@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import clsx from "clsx";
 import { ShopBrowser } from "@/components/shop/ShopBrowser";
+import { linkTesto, pagina } from "@/components/ui/pulsanti";
 import { isSoldOut } from "@/data/products";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 import { getProducts } from "@/lib/catalog";
@@ -33,20 +35,21 @@ export default async function ShopPage() {
     },
   };
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className={clsx(pagina, "pt-6 md:pt-10")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(elenco) }} />
-      <h1 className="titolo text-4xl sm:text-6xl">Cosa c&apos;è nel furgone</h1>
-      <p className="mt-2 max-w-2xl text-bianco/80">
+      <h1 className="titolo text-[2.1rem] sm:text-6xl">Cosa c&apos;è nel furgone</h1>
+      <div className="mt-3 md:mt-6">
+        <ShopBrowser products={products} />
+      </div>
+      {/* sta in fondo: chi apre lo shop vuole vedere subito i capi, non leggere */}
+      <p className="mt-14 max-w-2xl text-lg leading-relaxed text-bianco/85">
         Felpe, jeans, pantaloni, maglie e camicie da uomo, tutti nuovi. Molti sono pezzi unici: quando trovi
         quello giusto, è tuo. Domani chissà. Passa al furgone nei{" "}
-        <Link href="/dove-siamo/" className="font-semibold text-oro underline underline-offset-4">
+        <Link href="/dove-siamo/" className={linkTesto}>
           mercati della settimana
         </Link>{" "}
         oppure prenotalo scrivendoci su Instagram.
       </p>
-      <div className="mt-6">
-        <ShopBrowser products={products} />
-      </div>
     </main>
   );
 }

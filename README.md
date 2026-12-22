@@ -23,7 +23,9 @@ Altri comandi: `npm run lint`, `npm run build`, `npm test` (logica orari), `npm 
 | --- | --- |
 | Mercati, giorni, punti di sosta, **orari 7–13** | `src/data/markets.ts` (`MARKETS`, `MARKET_HOURS`) |
 | Tappe speciali della **domenica** (e il loro orario) | `src/data/special-stops.ts` |
+| **Chiusure** per festa | `src/data/closures.ts` |
 | Capi, prezzi, taglie, foto (oggi di **esempio**) | `src/data/products.ts` |
+| **Reparti** dello shop (il reparto si legge dal nome del capo) | `src/lib/reparti.ts` |
 | **Dati aziendali** (ragione sociale, P.IVA, sede, email, PEC) | `src/data/azienda.ts` — finché sono tra `[parentesi]` il sito li evidenzia |
 | Indirizzo del sito, **ID Microsoft Clarity** | `src/data/site.ts` |
 | Testi di Chi siamo, Contatti/FAQ, Privacy, Cookie | `src/app/chi-siamo`, `src/app/contatti`, `src/app/legal/*` |
