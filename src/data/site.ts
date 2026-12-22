@@ -5,6 +5,9 @@ export const SITE_TAGLINE = "Un mercato diverso ogni giorno";
 /** Indirizzo pubblico del sito (serve per anteprime social, sitemap e dati per Google). Con un dominio tuo si cambia qui. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mastrosiminishop.it";
 
+/** Identificativo del negozio nei dati per Google: le altre pagine lo richiamano, così è sempre la stessa attività. */
+export const NEGOZIO_ID = `${SITE_URL}/#negozio`;
+
 /**
  * ID del progetto Microsoft Clarity (si trova in Clarity → Settings → Overview).
  * Si carica solo dopo il consenso dato dal banner cookie. Se lo svuoti, non si carica nulla e il banner sparisce.

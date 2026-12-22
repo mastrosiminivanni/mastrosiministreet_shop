@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MARKETS } from "@/data/markets";
 import { marketForDate, nextMarket, statusAt, kmTra } from "./market";
 
 // Nota: le date sono create con i campi locali (anno, mese, giorno, ore) come fa romeNow().
@@ -32,9 +33,11 @@ describe("statusAt (7:00 - 13:00)", () => {
 });
 
 describe("kmTra", () => {
-  it("Noci e Putignano sono vicine, un mercato dista zero da sé stesso", () => {
-    const noci = { lat: 40.7965, lng: 17.12219 };
-    expect(kmTra(noci, { lat: 40.84814, lng: 17.12242 })).toBe(6);
-    expect(kmTra(noci, noci)).toBe(0);
+  it("distanze tra i mercati", () => {
+    const paese = (slug: string) => MARKETS.find((m) => m.slug === slug)!;
+    expect(kmTra(paese("noci"), paese("noci"))).toBe(0);
+    expect(Math.round(kmTra(paese("noci"), paese("putignano")))).toBe(6);
+    // quasi uguali: arrotondando prima del confronto il più vicino a Putignano sarebbe sbagliato
+    expect(kmTra(paese("putignano"), paese("castellana-grotte"))).toBeLessThan(kmTra(paese("putignano"), paese("noci")));
   });
 });

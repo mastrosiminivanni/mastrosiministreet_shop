@@ -80,7 +80,7 @@ const faq = (vinted: string) => [
     d: "Quali taglie e misure avete?",
     r: (
       <>
-        Ogni scheda indica le taglie e le misure in centimetri. Il banco ha roba per ragazzi e per
+        Ogni scheda indica le taglie e, quando ci sono, le misure in centimetri. Il banco ha roba per ragazzi e per
         adulti.
       </>
     ),
@@ -109,7 +109,7 @@ const faqTesto = (vinted: string) => [
   },
   {
     d: "Quali taglie e misure avete?",
-    t: "Ogni scheda indica le taglie e le misure in centimetri. Il banco ha roba per ragazzi e per adulti.",
+    t: "Ogni scheda indica le taglie e, quando ci sono, le misure in centimetri. Il banco ha roba per ragazzi e per adulti.",
   },
 ];
 

@@ -13,7 +13,7 @@ import {
   nomeComune,
 } from "@/data/markets";
 import { isSoldOut } from "@/data/products";
-import { SITE_NAME, SITE_URL } from "@/data/site";
+import { NEGOZIO_ID, SITE_NAME, SITE_URL } from "@/data/site";
 import { getProducts } from "@/lib/catalog";
 import { kmTra } from "@/lib/market";
 
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!m) return {};
   return {
     title: { absolute: `Abbigliamento uomo a ${nomeComune(m)}: mercato del ${m.dayName.toLowerCase()}` },
-    description: `Al mercato di ${nomeComune(m)} ogni ${m.dayName.toLowerCase()}, ${MARKET_HOURS.label}, ${m.spot}. Felpe, jeans e camicie da uomo, nuovi, dai 25€.`,
+    description: `Al mercato di ${nomeComune(m)} ogni ${m.dayName.toLowerCase()}, ${MARKET_HOURS.label}, ${m.spot.replace(/ \(.*\)/, "")}. Felpe, jeans e camicie da uomo, nuovi, dai 25€.`,
   };
 }
 
@@ -41,14 +41,20 @@ export default async function MercatoPage({ params }: Props) {
   const m = MARKETS.find((x) => x.slug === slug);
   if (!m) notFound();
   const comune = nomeComune(m);
-  // ogni paese parte da un punto diverso del catalogo: le sei pagine non mostrano tutte gli stessi 8 capi
+  // ogni paese parte da un punto diverso del catalogo: le sei pagine non mostrano tutte gli stessi 8 capi (se ce ne sono di più)
   const disponibili = (await getProducts()).filter((p) => !isSoldOut(p));
-  const inizio = disponibili.length > 8 ? (MARKETS.indexOf(m) * 4) % disponibili.length : 0;
+  const inizio = disponibili.length > 8 ? Math.floor((MARKETS.indexOf(m) * disponibili.length) / MARKETS.length) : 0;
   const capi = [...disponibili.slice(inizio), ...disponibili.slice(0, inizio)].slice(0, 8);
   const altri = MARKETS.filter((x) => x.slug !== m.slug)
     .map((x) => ({ ...x, km: kmTra(m, x) }))
     .sort((a, b) => a.km - b.km);
+  const vicino = altri[0];
   const domani = MARKETS.find((x) => x.day === m.day + 1);
+  const ripiego = !domani
+    ? `Il lunedì il giro riparte da ${nomeComune(MARKETS[0])}. Il mercato più vicino è quello di ${nomeComune(vicino)}, ogni ${vicino.dayName.toLowerCase()}.`
+    : domani.slug === vicino.slug
+      ? `Il giorno dopo, ${domani.dayName.toLowerCase()}, siamo a ${nomeComune(domani)}, il mercato più vicino.`
+      : `Il giorno dopo, ${domani.dayName.toLowerCase()}, siamo a ${nomeComune(domani)}. Il mercato più vicino è quello di ${nomeComune(vicino)}, ogni ${vicino.dayName.toLowerCase()}.`;
 
   const luogo = {
     "@context": "https://schema.org",
@@ -57,7 +63,7 @@ export default async function MercatoPage({ params }: Props) {
     url: `${SITE_URL}/dove-siamo/${m.slug}/`,
     image: `${SITE_URL}/og.jpg`,
     priceRange: "€",
-    parentOrganization: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+    parentOrganization: { "@type": "Store", "@id": NEGOZIO_ID, name: SITE_NAME, url: `${SITE_URL}/` },
     address: {
       "@type": "PostalAddress",
       streetAddress: m.spot,
@@ -169,18 +175,13 @@ export default async function MercatoPage({ params }: Props) {
       <section className="mt-14" aria-labelledby="altri">
         <h2 id="altri" className="titolo text-2xl">Gli altri mercati in {PROVINCIA.nome}</h2>
         <p className="mt-3 max-w-3xl text-bianco/85">
-          Hai perso il {m.dayName.toLowerCase()} a {comune}?{" "}
-          {domani
-            ? `Il giorno dopo, ${domani.dayName.toLowerCase()}, siamo a ${nomeComune(domani)}, a circa ${kmTra(m, domani)} km in linea d'aria.`
-            : "La domenica ci sono solo tappe speciali, annunciate su Instagram: il lunedì si riparte da Rutigliano."}{" "}
-          Il mercato più vicino a {comune} è quello di {nomeComune(altri[0])}, ogni{" "}
-          {altri[0].dayName.toLowerCase()}.
+          Hai perso il {m.dayName.toLowerCase()} a {comune}? {ripiego} Le distanze qui sotto sono in linea d&apos;aria.
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {altri.map((x) => (
             <li key={x.slug}>
               <Link href={`/dove-siamo/${x.slug}/`} className="hover:text-oro">
-                <strong>{x.dayName}</strong>: {nomeComune(x)}, circa {x.km} km
+                <strong>{x.dayName}</strong>: {nomeComune(x)}, circa {Math.round(x.km)} km
               </Link>
             </li>
           ))}

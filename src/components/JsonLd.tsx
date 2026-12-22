@@ -1,7 +1,7 @@
 import { AZIENDA, dato } from "@/data/azienda";
 import { INSTAGRAM_URL, MARKETS, PROVINCIA, VINTED_URL, nomeComune } from "@/data/markets";
 import { MARKET_HOURS } from "@/data/markets";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/site";
+import { NEGOZIO_ID, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/site";
 
 const CENTRO = MARKETS.find((m) => m.slug === "castellana-grotte")!;
 
@@ -23,6 +23,7 @@ export function JsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "Store",
+    "@id": NEGOZIO_ID,
     name: SITE_NAME,
     alternateName: ["Mastrosimini", "Mastrosimini Shop", "mastrosiminishop"],
     slogan: SITE_TAGLINE,

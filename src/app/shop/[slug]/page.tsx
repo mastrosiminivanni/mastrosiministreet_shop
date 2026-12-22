@@ -1,5 +1,5 @@
 import { LiveStato } from "@/components/shop/LiveStato";
-import { descrizioneBreve } from "@/lib/seo-capo";
+import { descrizioneBreve, titoloCapo } from "@/lib/seo-capo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +10,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import { CATEGORY_LABEL, etichettaTaglie, isLastPiece, isSoldOut, isUnique } from "@/data/products";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
-import { SITE_NAME, SITE_URL } from "@/data/site";
+import { NEGOZIO_ID, SITE_NAME, SITE_URL } from "@/data/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const foto = p.images.filter((i) => !i.startsWith("placeholder:"));
   return {
     // senza il nome del negozio in coda: Google taglia i titoli lunghi e il prezzo sparirebbe
-    title: { absolute: `${p.title} a ${p.price}€` },
+    title: { absolute: titoloCapo(p) },
     description: descrizione,
     openGraph: {
       title: p.title,
@@ -87,7 +87,7 @@ export default async function ProductPage({ params }: Props) {
               ? "https://schema.org/SoldOut"
               : "https://schema.org/InStock",
             url: `${SITE_URL}/shop/${p.slug}/`,
-            seller: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+            seller: { "@type": "Store", "@id": NEGOZIO_ID, name: SITE_NAME, url: `${SITE_URL}/` },
           },
         }
       : null;

@@ -32,8 +32,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "it_IT",
     siteName: SITE_NAME,
-    title: titolo,
-    description: descrizione,
+    // titolo e descrizione li prende da ogni pagina: così un paese condiviso su WhatsApp mostra il suo nome
     images: [
       {
         url: "og.jpg",
@@ -45,9 +44,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: titolo,
-    description: descrizione,
-    images: ["og.jpg"],
   },
 };
 
