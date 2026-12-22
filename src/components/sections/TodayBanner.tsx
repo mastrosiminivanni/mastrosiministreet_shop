@@ -5,11 +5,9 @@ import clsx from "clsx";
 import { INSTAGRAM_URL, MARKETS, MARKET_HOURS, mapsUrl } from "@/data/markets";
 import { SPECIAL_STOPS } from "@/data/special-stops";
 import { PlateBadge } from "@/components/ui/PlateBadge";
-import { marketForDate, nextMarket, statusAt, type Status } from "@/lib/market";
+import { chiusuraDel, isoGiorno, marketForDate, prossimaTappa, statusAt, type Status } from "@/lib/market";
 import { useRomeNow } from "@/lib/useRomeNow";
 
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dateLabel = (d: Date) =>
   new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(d);
 const oraBreve = (hhmm: string) => hhmm.replace(/^0/, "").replace(":00", "");
@@ -18,11 +16,11 @@ const oraBreve = (hhmm: string) => hhmm.replace(/^0/, "").replace(":00", "");
 export function useTodayStop() {
   const now = useRomeNow();
   if (!now) return null;
-  const special = SPECIAL_STOPS.find((s) => s.date === iso(now));
+  const special = SPECIAL_STOPS.find((s) => s.date === isoGiorno(now));
   const market = marketForDate(now);
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const next = marketForDate(tomorrow) ?? nextMarket(tomorrow);
+  // festa: il furgone resta fermo (una tappa speciale nello stesso giorno ha la precedenza)
+  const closure = special ? undefined : chiusuraDel(now);
+  const next = prossimaTappa(now);
   // Orario: quello del mercato; per le tappe speciali solo se indicato (la domenica altrimenti non diciamo aperti/chiusi).
   const hours = special
     ? special.start && special.end
@@ -36,6 +34,7 @@ export function useTodayStop() {
     today: now,
     special,
     market,
+    closure,
     next,
     hours,
     status,
@@ -44,6 +43,10 @@ export function useTodayStop() {
     coords: special?.lat && special?.lng ? { lat: special.lat, lng: special.lng } : market,
   };
 }
+
+/** Quando non c'è un paese: festa oppure domenica senza tappa. */
+export const testoSenzaPaese = (closure?: { reason: string }) =>
+  closure ? `Oggi chiusi: ${closure.reason}` : "Domenica: tappa speciale";
 
 /** Testo breve dello stato, per pillole e barre. */
 export function statusLabel(status: Status | null, startHhmm?: string) {
@@ -76,6 +79,7 @@ export function TodayBanner() {
   const todayIdx = stop?.market ? MARKETS.indexOf(stop.market) : -1;
   const sundayFree = stop && !stop.town;
   const chiuso = stop?.status === "chiuso";
+  const festa = stop?.closure;
   const lead = chiuso ? "Oggi eravamo a" : "Oggi siamo a";
 
   return (
@@ -83,8 +87,8 @@ export function TodayBanner() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.22em]">
-            <LiveDot live={stop?.status === "aperto" || !stop?.status} />
-            {stop?.status ? statusLabel(stop.status, stop.hours?.start) : "Oggi al furgone"}
+            <LiveDot live={!festa && (stop?.status === "aperto" || !stop?.status)} />
+            {stop?.status ? statusLabel(stop.status, stop.hours?.start) : festa ? "Chiuso" : "Oggi al furgone"}
           </span>
           <PlateBadge>{stop ? dateLabel(stop.today) : "Oggi"}</PlateBadge>
         </div>
@@ -96,7 +100,7 @@ export function TodayBanner() {
         >
           {stop ? (
             sundayFree ? (
-              <>Domenica: tappa speciale</>
+              <>{testoSenzaPaese(festa)}</>
             ) : (
               <>
                 <span className="block text-[0.32em] tracking-[0.04em]">{lead}</span>
@@ -112,10 +116,12 @@ export function TodayBanner() {
 
         {stop && (
           <p className="mt-4 max-w-xl text-lg font-semibold sm:text-xl">
-            {sundayFree
+            {festa
+              ? `Oggi il furgone è fermo. Ci vediamo ${stop.next.quando} a ${stop.next.town}.`
+              : sundayFree
               ? "La tappa di oggi la annunciamo su Instagram. Guarda le storie."
               : chiuso
-                ? `${stop.spot}. Per oggi è finita: ci vediamo domani.`
+                ? `${stop.spot}. Per oggi è finita: ci vediamo ${stop.next.quando} a ${stop.next.town}.`
                 : `${stop.spot}. Ti aspettiamo al furgone.`}
           </p>
         )}
@@ -135,7 +141,7 @@ export function TodayBanner() {
               Portami al furgone
             </a>
           )}
-          {sundayFree && (
+          {sundayFree && !festa && (
             <a
               href={INSTAGRAM_URL}
               rel="noopener"
@@ -153,7 +159,7 @@ export function TodayBanner() {
                 : "border-2 border-tinta hover:bg-tinta hover:text-oro",
             )}
           >
-            {chiuso ? "Dove siamo domani" : "Tutta la settimana"}
+            {chiuso && stop?.next.quando === "domani" ? "Dove siamo domani" : "Tutta la settimana"}
           </Link>
         </div>
 
@@ -182,8 +188,10 @@ export function TodayBanner() {
             </li>
           ))}
         </ol>
-        {stop && stop.next && (
-          <p className="mt-4 text-sm font-semibold">Domani: {stop.next.town}.</p>
+        {stop && (
+          <p className="mt-4 text-sm font-semibold first-letter:uppercase">
+            {stop.next.quando}: {stop.next.town}.
+          </p>
         )}
       </div>
     </section>
@@ -196,14 +204,14 @@ export function TodayPill() {
   const label = stop
     ? stop.town
       ? `Oggi: ${stop.town}${stop.status ? `, ${statusLabel(stop.status, stop.hours?.start).toLowerCase()}` : ""}`
-      : "Domenica: tappa speciale"
+      : testoSenzaPaese(stop.closure)
     : "Dove siamo oggi";
   return (
     <Link
       href="/dove-siamo"
       className="mt-4 inline-flex items-center gap-2 rounded-full bg-oro px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-tinta shadow-[0_0_0_3px_rgba(212,168,92,0.25)]"
     >
-      <LiveDot live={stop?.status !== "chiuso"} />
+      <LiveDot live={stop?.status !== "chiuso" && !stop?.closure} />
       <span aria-live="polite">{label}</span>
     </Link>
   );

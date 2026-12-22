@@ -15,7 +15,7 @@ import {
 import { isSoldOut } from "@/data/products";
 import { NEGOZIO_ID, SITE_NAME, SITE_URL } from "@/data/site";
 import { getProducts } from "@/lib/catalog";
-import { kmTra } from "@/lib/market";
+import { chiusureDa, chiusurePerGoogle, giornoLeggibile, kmTra, romeNow } from "@/lib/market";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,6 +45,7 @@ export default async function MercatoPage({ params }: Props) {
   const disponibili = (await getProducts()).filter((p) => !isSoldOut(p));
   const inizio = disponibili.length > 8 ? Math.floor((MARKETS.indexOf(m) * disponibili.length) / MARKETS.length) : 0;
   const capi = [...disponibili.slice(inizio), ...disponibili.slice(0, inizio)].slice(0, 8);
+  const chiusure = chiusureDa(romeNow(), m);
   const altri = MARKETS.filter((x) => x.slug !== m.slug)
     .map((x) => ({ ...x, km: kmTra(m, x) }))
     .sort((a, b) => a.km - b.km);
@@ -79,6 +80,7 @@ export default async function MercatoPage({ params }: Props) {
       opens: MARKET_HOURS.start,
       closes: MARKET_HOURS.end,
     },
+    ...(chiusure.length > 0 && { specialOpeningHoursSpecification: chiusurePerGoogle(chiusure) }),
   };
   const briciole = {
     "@context": "https://schema.org",
@@ -125,6 +127,14 @@ export default async function MercatoPage({ params }: Props) {
         <dd className="font-semibold">
           {m.spot}, {comune} ({PROVINCIA.sigla})
         </dd>
+        {chiusure.length > 0 && (
+          <>
+            <dt className="text-bianco/60">Chiusi</dt>
+            <dd className="font-semibold">
+              {chiusure.map((c) => `${giornoLeggibile(c.date)} (${c.reason})`).join(", ")}
+            </dd>
+          </>
+        )}
       </dl>
       <p className="mt-3 text-sm text-bianco/60">
         Il punto esatto lo mettiamo ogni mattina nelle storie Instagram.

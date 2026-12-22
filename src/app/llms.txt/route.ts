@@ -7,6 +7,7 @@ import {
   VINTED_URL,
   nomeComune,
 } from "@/data/markets";
+import { chiusureDa, giornoLeggibile, romeNow } from "@/lib/market";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 
 // Sito statico: il file si genera una volta a ogni pubblicazione.
@@ -15,9 +16,10 @@ export const dynamic = "force-static";
 /** Indice del sito per i modelli linguistici, nel formato di llmstxt.org (Markdown, un H1, riassunto, elenchi di link). */
 export function GET() {
   const orario = `dalle ${MARKET_HOURS.from} alle ${MARKET_HOURS.to}`;
+  const chiusure = chiusureDa(romeNow()).map((c) => `${giornoLeggibile(c.date)} (${c.reason})`);
   const testo = `# ${SITE_NAME}
 
-> Mercato ambulante di abbigliamento uomo nuovo (felpe, maglie, cardigan, jeans, pantaloni, camicie) a prezzi da mercato, dai 25€. Si prende al furgone o si prenota su Instagram; il sito non vende online. Un furgone che gira un paese diverso ogni giorno in provincia di Bari (Puglia), dal lunedì al sabato ${orario}. ${SUNDAY_NOTE} Azienda italiana di famiglia, da oltre 70 anni sui mercati.
+> Mercato ambulante di abbigliamento uomo nuovo (felpe, maglie, cardigan, jeans, pantaloni, camicie) a prezzi da mercato, dai 25€. Si prende al furgone o si prenota su Instagram; il sito non vende online. Un furgone che gira un paese diverso ogni giorno in provincia di Bari (Puglia), dal lunedì al sabato ${orario}. ${SUNDAY_NOTE}${chiusure.length ? ` Chiusi ${chiusure.join(" e ")}.` : ""} Azienda italiana di famiglia, da oltre 70 anni sui mercati.
 
 Dal sito non si acquista: si compra al furgone, scrivendo su Instagram o dal profilo Vinted. Il sito non spedisce: chi vuole ricevere a casa compra dal profilo Vinted, con la spedizione di Vinted. Tutti i capi sono nuovi e in quantità limitata.
 

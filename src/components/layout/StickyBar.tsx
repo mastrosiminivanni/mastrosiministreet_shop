@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MapPin } from "@phosphor-icons/react";
 import { CTA_INSTAGRAM, INSTAGRAM_DM_URL } from "@/data/markets";
-import { statusLabel, useTodayStop } from "@/components/sections/TodayBanner";
+import { statusLabel, testoSenzaPaese, useTodayStop } from "@/components/sections/TodayBanner";
 
 /** Barra fissa in basso, solo su telefono: dove siamo oggi e contatto Instagram sempre a portata di pollice. */
 export function StickyBar() {
@@ -14,7 +14,7 @@ export function StickyBar() {
   const label = stop
     ? stop.town
       ? `${stop.town}${stop.status ? `, ${statusLabel(stop.status, stop.hours?.start).toLowerCase()}` : ""}`
-      : "Domenica: tappa speciale"
+      : testoSenzaPaese(stop.closure)
     : "Dove siamo oggi";
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-oro/40 bg-nero/95 backdrop-blur md:hidden">
