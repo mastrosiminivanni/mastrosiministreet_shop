@@ -41,8 +41,9 @@ const faq = (vinted: string) => [
     d: "Spedite?",
     r: (
       <>
-        No, il sito non vende online e non spediamo. I capi si prendono al furgone nel mercato del giorno oppure si
-        prenotano su Instagram e si ritirano al furgone.
+        Dal sito no: qui vedi cosa c&apos;è e dove siamo.
+        I capi si prendono al furgone nel mercato del giorno, oppure si prenotano su Instagram e si ritirano al furgone.
+        Se vuoi riceverli a casa, guarda il nostro profilo Vinted: lì si compra con la spedizione di Vinted.
       </>
     ),
   },
@@ -95,7 +96,7 @@ const faqTesto = (vinted: string) => [
   { d: "I capi sono nuovi o usati?", t: "Sono tutti capi nuovi, mai usati." },
   {
     d: "Spedite?",
-    t: "No, il sito non vende online e non spediamo. I capi si prendono al furgone nel mercato del giorno oppure si prenotano su Instagram e si ritirano al furgone.",
+    t: "Dal sito no: qui vedi cosa c'è e dove siamo. I capi si prendono al furgone nel mercato del giorno, oppure si prenotano su Instagram e si ritirano al furgone. Se vuoi riceverli a casa, guarda il nostro profilo Vinted: lì si compra con la spedizione di Vinted.",
   },
   { d: "Dove siete oggi?", t: "Lo trovi nella pagina Dove siamo: il paese del giorno, il punto e la mappa." },
   {

@@ -1,5 +1,5 @@
 import { LiveStato } from "@/components/shop/LiveStato";
-import { descrizioneAuto } from "@/lib/seo-capo";
+import { descrizioneBreve } from "@/lib/seo-capo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,16 +21,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
   if (!p) return {};
-  const auto = descrizioneAuto(p);
-  const resto = auto.slice(auto.indexOf(":") + 2);
-  // la descrizione scritta a mano è corta: si completa con taglie, prezzo e dove trovarlo
-  const descrizione =
-    p.description && p.description !== auto
-      ? `${p.description} ${resto.charAt(0).toUpperCase()}${resto.slice(1)}`
-      : auto;
+  const descrizione = descrizioneBreve(p);
   const foto = p.images.filter((i) => !i.startsWith("placeholder:"));
   return {
-    title: `${p.title} a ${p.price}€`,
+    // senza il nome del negozio in coda: Google taglia i titoli lunghi e il prezzo sparirebbe
+    title: { absolute: `${p.title} a ${p.price}€` },
     description: descrizione,
     openGraph: {
       title: p.title,
@@ -72,7 +67,6 @@ export default async function ProductPage({ params }: Props) {
           image: foto.map((f) => (f.startsWith("http") ? f : `${SITE_URL}${f}`)),
           sku: p.id,
           url: `${SITE_URL}/shop/${p.slug}/`,
-          brand: { "@type": "Brand", name: SITE_NAME },
           category: CATEGORY_LABEL[p.category],
           size: etichettaTaglie(p),
           audience: { "@type": "PeopleAudience", suggestedGender: "male" },
@@ -174,6 +168,9 @@ export default async function ProductPage({ params }: Props) {
               </div>
             ))}
           </dl>
+          {p.description && (
+            <p className="mt-6 whitespace-pre-line leading-relaxed text-bianco/85">{p.description}</p>
+          )}
           <div className="mt-6">
             <LiveStato
               id={p.id}

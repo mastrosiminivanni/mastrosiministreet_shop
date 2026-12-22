@@ -15,6 +15,7 @@ import {
 import { isSoldOut } from "@/data/products";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 import { getProducts } from "@/lib/catalog";
+import { kmTra } from "@/lib/market";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = MARKETS.find((x) => x.slug === slug);
   if (!m) return {};
   return {
-    title: `Abbigliamento uomo a ${nomeComune(m)}: al mercato ogni ${m.dayName.toLowerCase()}`,
-    description: `Il furgone di ${SITE_NAME} è al mercato di ${nomeComune(m)} (${PROVINCIA.sigla}) ogni ${m.dayName.toLowerCase()} dalle ${MARKET_HOURS.from} alle ${MARKET_HOURS.to}, in ${m.spot}. Felpe, jeans, maglie e camicie da uomo, nuovi, dai 25€.`,
+    title: { absolute: `Abbigliamento uomo a ${nomeComune(m)}: mercato del ${m.dayName.toLowerCase()}` },
+    description: `Al mercato di ${nomeComune(m)} ogni ${m.dayName.toLowerCase()}, ${MARKET_HOURS.label}, ${m.spot}. Felpe, jeans e camicie da uomo, nuovi, dai 25€.`,
   };
 }
 
@@ -40,8 +41,14 @@ export default async function MercatoPage({ params }: Props) {
   const m = MARKETS.find((x) => x.slug === slug);
   if (!m) notFound();
   const comune = nomeComune(m);
-  const capi = (await getProducts()).filter((p) => !isSoldOut(p)).slice(0, 8);
-  const altri = MARKETS.filter((x) => x.slug !== m.slug);
+  // ogni paese parte da un punto diverso del catalogo: le sei pagine non mostrano tutte gli stessi 8 capi
+  const disponibili = (await getProducts()).filter((p) => !isSoldOut(p));
+  const inizio = disponibili.length > 8 ? (MARKETS.indexOf(m) * 4) % disponibili.length : 0;
+  const capi = [...disponibili.slice(inizio), ...disponibili.slice(0, inizio)].slice(0, 8);
+  const altri = MARKETS.filter((x) => x.slug !== m.slug)
+    .map((x) => ({ ...x, km: kmTra(m, x) }))
+    .sort((a, b) => a.km - b.km);
+  const domani = MARKETS.find((x) => x.day === m.day + 1);
 
   const luogo = {
     "@context": "https://schema.org",
@@ -161,11 +168,19 @@ export default async function MercatoPage({ params }: Props) {
 
       <section className="mt-14" aria-labelledby="altri">
         <h2 id="altri" className="titolo text-2xl">Gli altri mercati in {PROVINCIA.nome}</h2>
+        <p className="mt-3 max-w-3xl text-bianco/85">
+          Hai perso il {m.dayName.toLowerCase()} a {comune}?{" "}
+          {domani
+            ? `Il giorno dopo, ${domani.dayName.toLowerCase()}, siamo a ${nomeComune(domani)}, a circa ${kmTra(m, domani)} km in linea d'aria.`
+            : "La domenica ci sono solo tappe speciali, annunciate su Instagram: il lunedì si riparte da Rutigliano."}{" "}
+          Il mercato più vicino a {comune} è quello di {nomeComune(altri[0])}, ogni{" "}
+          {altri[0].dayName.toLowerCase()}.
+        </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {altri.map((x) => (
             <li key={x.slug}>
               <Link href={`/dove-siamo/${x.slug}/`} className="hover:text-oro">
-                <strong>{x.dayName}</strong>: {nomeComune(x)}
+                <strong>{x.dayName}</strong>: {nomeComune(x)}, circa {x.km} km
               </Link>
             </li>
           ))}

@@ -19,7 +19,7 @@ const poppins = Poppins({
 
 const titolo = `${SITE_NAME} - ${SITE_TAGLINE.toLowerCase()}`;
 const descrizione =
-  "Mastrosimini Street Shop: abbigliamento uomo nuovo, street, dai 25€. Il furgone gira i mercati della provincia di Bari (Rutigliano, Noci, Putignano, Polignano a Mare, Conversano, Castellana Grotte): scopri dove siamo oggi.";
+  "Abbigliamento uomo nuovo e street, dai 25€, nei mercati della provincia di Bari. Un paese diverso ogni giorno: guarda dove siamo oggi e cosa c'è nel furgone.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),

@@ -35,3 +35,15 @@ export function descrizioneAuto(c: {
   const paesi = elenco(MARKETS.map((m) => m.town));
   return `${c.title}: capo nuovo${taglie}, a ${c.price}€. ${c.tutteLeTaglie ? "Lo trovi da" : "Pezzo unico di"} ${SITE_NAME}, il furgone che ogni giorno è in un mercato diverso della Puglia (${paesi}). Passa a trovarci o scrivici su Instagram per prenotarlo.`;
 }
+
+/** Descrizione per i risultati di Google (circa 155 caratteri): nome, taglie, prezzo e dove si trova. Quella completa si legge nella scheda. */
+export function descrizioneBreve(c: {
+  title: string;
+  price: number;
+  sizes: string[];
+  tutteLeTaglie?: boolean;
+}): string {
+  const taglie = c.tutteLeTaglie ? "tutte le taglie" : c.sizes.length ? `taglia ${elenco(c.sizes)}` : "";
+  const dettagli = ["Nuovo", taglie, `${c.price}€`].filter(Boolean).join(", ");
+  return `${c.title}. ${dettagli}. Al furgone nei mercati in provincia di Bari o su Instagram.`;
+}

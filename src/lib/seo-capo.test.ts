@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { descrizioneAuto, slugDa } from "./seo-capo";
+import { descrizioneAuto, descrizioneBreve, slugDa } from "./seo-capo";
 
 describe("slugDa", () => {
   it("toglie accenti e simboli", () => {
@@ -17,5 +17,14 @@ describe("descrizioneAuto", () => {
     expect(d).toContain("30€");
     expect(d).toContain("Instagram");
     expect(d).not.toMatch(/—|–|vintage|usato/i);
+  });
+});
+
+describe("descrizioneBreve", () => {
+  it("sta nei risultati di Google e dice taglie e prezzo", () => {
+    const d = descrizioneBreve({ title: "Felpa hoodie nera gothic streetwear con stampe grafiche", price: 25, sizes: [], tutteLeTaglie: true });
+    expect(d.length).toBeLessThanOrEqual(160);
+    expect(d).toContain("tutte le taglie");
+    expect(d).toContain("25€");
   });
 });
