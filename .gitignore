@@ -56,3 +56,5 @@ playwright-report/
 # agente Vinted: rapporti giornalieri
 /agente-vinted/log/
 !/agente-vinted/.env.example
+.ritagli-cache/
+.ritagli-fatti/

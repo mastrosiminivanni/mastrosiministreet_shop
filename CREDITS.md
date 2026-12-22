@@ -10,3 +10,9 @@
   Lo script che le applica è `blender/build_van.py`; il file originale è in `reference/sprinter/source/`.
 
 Il logo e la grafica della livrea sono di Mastrosimini Street Shop.
+
+## Capi scontornati
+
+Lo sfondo delle foto si toglie con **BiRefNet** ([ZhengPeng7/BiRefNet](https://github.com/ZhengPeng7/BiRefNet), licenza MIT), nella
+versione ONNX distribuita dal progetto [rembg](https://github.com/danielgatis/rembg) (licenza MIT). Il modello si scarica durante la
+pubblicazione e non fa parte del sito.

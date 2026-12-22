@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows } from "@react-three/drei";
+import { ContactShadows, PerformanceMonitor } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -72,11 +72,21 @@ if (typeof window !== "undefined")
 export function SceneCanvas({
   children,
   camera = [0, 2.6, 11.5],
+  adatta = true,
+  congela = false,
 }: {
   children: React.ReactNode;
   camera?: [number, number, number];
+  /** allontana la camera sugli schermi stretti; la scena della home la muove da sola */
+  adatta?: boolean;
+  /** ferma il disegno sull'ultimo fotogramma: quando si tocca un capo, il telefono pensa solo ad aprire la scheda */
+  congela?: boolean;
 }) {
   const low = isLowPower();
+  // Si parte nitidi; se il telefono scende sotto i 28 fotogrammi al secondo si disegnano meno pixel, un gradino per volta.
+  // (28 e non di più: con il risparmio energetico gli iPhone si fermano a 30 da soli, e non è colpa della scena.)
+  // I browser pilotati (test, scatto delle immagini di partenza) non hanno scheda grafica: lì la misura resta fissa.
+  const [nitidezza, setNitidezza] = useState(1.75);
   const tema = useSyncExternalStore<Tema>(iscriviTema, leggiTema, () => "dark");
   // La scena si ferma quando esce dallo schermo: risparmia batteria e lascia il telefono libero per il resto della pagina.
   const box = useRef<HTMLDivElement>(null);
@@ -120,14 +130,20 @@ export function SceneCanvas({
   return (
     <div ref={box} className="h-full w-full">
       <Canvas
-        frameloop={visible && attiva ? "always" : "never"}
-        dpr={low ? [1, 1.5] : [1, 1.75]}
+        frameloop={visible && attiva && !congela ? "always" : "never"}
+        dpr={[1, nitidezza]}
         shadows={!low}
         camera={{ position: camera, fov: 38 }}
-        gl={{ antialias: !low, powerPreference: "high-performance" }}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
         scene={{ environmentIntensity: tema === "light" ? 0.3 : 0.9 }}
         aria-hidden="true"
       >
+        {!navigator.webdriver && (
+          <PerformanceMonitor
+            bounds={() => [28, 60]}
+            onDecline={() => setNitidezza((n) => Math.max(1, n - 0.25))}
+          />
+        )}
         {/* nessun colore di sfondo: la scena è trasparente, così in home il cartello del paese sta dietro il furgone */}
         <hemisphereLight args={["#ffffff", "#1a1208", tema === "light" ? 0.6 : 0.5]} />
         <directionalLight
@@ -141,10 +157,10 @@ export function SceneCanvas({
           intensity={tema === "light" ? 0.9 : 1.6}
           color="#d4a85c"
         />
-        <FitCamera base={camera[2]} />
+        {adatta && <FitCamera base={camera[2]} />}
         <StudioReflections />
         <Suspense fallback={null}>{children}</Suspense>
-        {!low && (
+        {!low && adatta && (
           <ContactShadows position={[0, 0.01, 0]} opacity={0.6} scale={14} blur={2.2} far={3} />
         )}
       </Canvas>

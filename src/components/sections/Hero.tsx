@@ -1,43 +1,48 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { Hero3D } from "@/components/3d/Hero3D";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import type { Product } from "@/data/products";
 import { pagina, pulsante } from "@/components/ui/pulsanti";
 import { CartelloOggi } from "./CartelloOggi";
+import { Palco } from "./Palco";
+import { PosterFurgone } from "./PosterFurgone";
 
 /**
- * Il furgone parcheggiato sotto il cartello del paese di oggi: la prima cosa che si capisce è chi siamo e dove siamo.
- * Su telefono i blocchi stanno in colonna (nome, testo, furgone, pulsante) e sotto spuntano già i capi.
- * Da computer il testo sta in alto a sinistra, sopra la strada, e il furgone riempie lo sfondo.
+ * La prima schermata: chi siamo, dove siamo oggi (il cartello dietro il furgone) e un solo pulsante.
+ * Scorrendo si apre la portiera e i capi escono: la scena sta in Palco, qui ci sono i testi, che si leggono anche senza 3D.
  */
-export function Hero() {
+export function Hero({ capi }: { capi: Product[] }) {
   return (
-    <section className="relative isolate overflow-hidden bg-nero">
-      <div className={clsx(pagina, "flex flex-col pb-4 pt-5 lg:min-h-[min(84svh,48rem)] lg:pb-12 lg:pt-12")}>
-        <h1 className="titolo relative z-10 text-[clamp(2.3rem,12.1vw,5rem)] lg:text-[clamp(3rem,6.6vw,5.1rem)]">
-          Mastrosimini <span className="block text-oro">Street Shop</span>
-        </h1>
-
-        <div className="contents lg:mt-5 lg:block lg:max-w-[22rem]">
-          <p className="relative z-10 mt-3 text-[1.05rem] font-medium leading-snug text-bianco/90 text-pretty sm:max-w-[32rem] lg:mt-0 lg:text-xl lg:leading-snug">
-            Abbigliamento uomo nuovo, street e oversize, dai 25€. Quando lo trovi, è tuo. Domani chissà.
+    <Palco capi={capi}>
+      <div className={clsx(pagina, "palco-inizio")}>
+        <div className="relative z-10">
+          <h1 className="titolo text-[clamp(2.3rem,12.1vw,5rem)] largo:text-[clamp(3rem,6.6vw,5.6rem)]">
+            Mastrosimini <span className="block text-oro">Street Shop</span>
+          </h1>
+          <p className="mt-3 text-[1.05rem] font-medium leading-snug text-bianco/90 text-pretty sm:max-w-[32rem] largo:mt-5 largo:max-w-[24rem] largo:text-xl largo:leading-snug">
+            Abbigliamento uomo nuovo, street e oversize, dai 25€, in provincia di Bari.{" "}
+            <span className="senza-scena">Quando lo trovi, è tuo. Domani chissà.</span>
           </p>
+        </div>
 
-          {/* la scena: cartello dietro, furgone davanti. Su telefono si tagliano i margini vuoti dell'immagine */}
-          <div className="relative -mx-4 mt-3 h-[13.5rem] overflow-hidden sm:-mx-6 sm:h-[23rem] lg:absolute lg:inset-0 lg:m-0 lg:h-auto">
-            <CartelloOggi parte="figura" />
-            <div className="pointer-events-none absolute -inset-x-1 -bottom-[3.6rem] h-[18.5rem] sm:h-[29rem] lg:inset-0 lg:-bottom-[14%] lg:h-auto">
-              <Hero3D />
-            </div>
-            {/* il link sta sopra la scena, nello stesso punto del cartello disegnato */}
-            <CartelloOggi parte="link" />
-          </div>
-          <div className="relative z-10 mt-3 lg:mt-7">
-            <Link href="/shop" className={clsx(pulsante.pieno, "w-full")}>
-              Guarda cosa c&apos;è nel furgone
-            </Link>
-          </div>
+        {/* lo spazio del furgone: la scena si centra qui, il cartello del paese gli sta dietro */}
+        <div className="palco-posto">
+          <CartelloOggi parte="figura" />
+          <PosterFurgone />
+          <PosterFurgone chiaro />
+          <CartelloOggi parte="link" />
+        </div>
+
+        <div className="relative z-10 largo:mt-7 largo:w-[24rem]">
+          <Link href="/shop" className={clsx(pulsante.pieno, "w-full")}>
+            Guarda cosa c&apos;è nel furgone
+          </Link>
+          <p className="solo-scena mt-2 flex items-center justify-center gap-1.5 text-sm font-semibold text-bianco/80 largo:mt-4">
+            <CaretDown size={16} weight="bold" aria-hidden="true" className="invito" />
+            Scorri e apriamo la portiera
+          </p>
         </div>
       </div>
-    </section>
+    </Palco>
   );
 }

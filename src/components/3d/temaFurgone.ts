@@ -58,6 +58,9 @@ function gemelloChiaro(m: MeshStandardMaterial, texture: Record<string, Texture>
     t.anisotropy = originale.anisotropy;
     g.map = t;
   }
+  // i pezzi ritagliati (portiera aperta in home) restano ritagliati anche nel tema chiaro
+  g.onBeforeCompile = m.onBeforeCompile;
+  g.customProgramCacheKey = m.customProgramCacheKey;
   m.userData.gemelloChiaro = g;
   return g;
 }

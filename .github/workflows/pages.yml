@@ -33,6 +33,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Scontorna i capi nuovi per la scena del furgone in home (scripts/ritagli). Se qualcosa va storto il sito si pubblica
+      # lo stesso: i capi nuovi restano fuori dalla scena finché il ritaglio non riesce.
+      - uses: actions/setup-python@v6
+        continue-on-error: true
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/ritagli/requirements.txt
+      - uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: .ritagli-cache
+          key: ritagli-birefnet-1
+      - uses: actions/cache@v5
+        continue-on-error: true
+        with:
+          path: .ritagli-fatti
+          key: ritagli-fatti-1-${{ github.run_id }}
+          restore-keys: ritagli-fatti-1-
+      - name: Scontorna i capi nuovi
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          RITAGLI_FATTI: .ritagli-fatti
+        run: |
+          pip install -q -r scripts/ritagli/requirements.txt
+          python scripts/ritagli/ritaglia.py public/ritagli
       - run: npm run build
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v5

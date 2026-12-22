@@ -38,6 +38,18 @@ test.describe("furgone in home: immagine subito, 3D dopo", () => {
     await expect(page.getByRole("img", { name: /Il furgone di Mastrosimini/ })).toBeVisible();
   });
 
+  test("senza capi scontornati la prima schermata non chiede scorrimento in più", async ({
+    page,
+  }) => {
+    // i capi di esempio non hanno il ritaglio: niente portiera che si apre, la sezione è alta quanto lo schermo
+    await page.goto("/");
+    const palco = page.locator("section.palco");
+    expect((await palco.boundingBox())!.height).toBeLessThanOrEqual(844);
+    await expect(palco.getByText("Scorri e apriamo la portiera")).toBeHidden();
+    await expect(palco.getByText("Quando lo trovi, è tuo. Domani chissà.")).toBeVisible();
+    await expect(page.locator(".cartellino")).toHaveCount(0);
+  });
+
   test("la scena del giro non parte finché non ci si avvicina", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60000 }); // solo quello della prima schermata

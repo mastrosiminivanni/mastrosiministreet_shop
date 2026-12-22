@@ -269,9 +269,9 @@ export function VanBillboard() {
 // Il decodificatore Draco sta in /public/draco: nessuna richiesta a server esterni.
 useGLTF.setDecoderPath(asset("/draco/"));
 
-const WHEEL_R = 0.387; // raggio ruota nel modello Blender (m)
-const MODEL_SCALE = 1.1;
-const MODEL_CENTER_X = 0.075; // centro del furgone lungo X nel modello
+export const WHEEL_R = 0.387; // raggio ruota nel modello Blender (m)
+export const MODEL_SCALE = 1.1;
+export const MODEL_CENTER_X = 0.075; // centro del furgone lungo X nel modello
 
 /**
  * Furgone 3D (blender/build_van.py): Sprinter tetto alto con la livrea Mastrosimini, muso a +X.
@@ -320,7 +320,7 @@ function GltfVan({ onReady }: { onReady?: () => void }) {
 }
 
 /** Avvisa la pagina che il furgone 3D è disegnato: l'immagine di partenza può sparire. */
-const annunciaFurgonePronto = () => window.dispatchEvent(new Event("ms-van-ready"));
+export const annunciaFurgonePronto = () => window.dispatchEvent(new Event("ms-van-ready"));
 
 /** Il furgone 3D (/models/van.glb). Se il file non arriva, la pagina resta con l'immagine di partenza. */
 export function Van() {

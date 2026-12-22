@@ -87,3 +87,10 @@ export function ordinaTaglie(taglie: string[]): string[] {
   };
   return [...new Set(taglie)].sort((a, b) => peso(a) - peso(b) || a.localeCompare(b));
 }
+
+/** Il nome ancora più corto, per il cartellino dei capi che escono dal furgone: cosa è e come si riconosce, su una riga. */
+export function titoloCorto(titolo: string, massimo = 27): string {
+  let t = titoloBreve(titolo).split(/\s+con\s+|,/i)[0];
+  while (t.length > massimo && t.includes(" ")) t = t.slice(0, t.lastIndexOf(" "));
+  return t.replace(/(\s+(a|e|in|di|da))+$/i, "");
+}

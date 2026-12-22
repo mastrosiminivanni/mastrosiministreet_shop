@@ -4,6 +4,8 @@
  */
 export type Category = "camicia" | "felpa" | "pantaloni" | "jeans" | "maglia" | "cardigan" | "altro";
 
+export type Ritaglio = { src: string; w: number; h: number };
+
 export type Product = {
   id: string;
   slug: string;
@@ -20,6 +22,8 @@ export type Product = {
   images: string[];
   /** Miniature (stesso ordine di `images`), per le card dell'elenco. */
   thumbs?: string[];
+  /** La prima foto scontornata (davanti ed eventuale retro), se il ritaglio automatico è riuscito: vedi scripts/ritagli. */
+  ritaglio?: Ritaglio & { retro?: Ritaglio };
   /** 1 per i pezzi unici; 0 = venduto. */
   stock: number;
   /** Pezzi iniziali, se più di uno: con stock 1 il capo diventa "Ultimo pezzo" (altrimenti "Pezzo unico"). */
