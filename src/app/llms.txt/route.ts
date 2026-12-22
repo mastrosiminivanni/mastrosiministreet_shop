@@ -19,7 +19,7 @@ export function GET() {
   const chiusure = chiusureDa(romeNow()).map((c) => `${giornoLeggibile(c.date)} (${c.reason})`);
   const testo = `# ${SITE_NAME}
 
-> Mercato ambulante di abbigliamento uomo nuovo (felpe, maglie, cardigan, jeans, pantaloni, camicie) a prezzi da mercato, dai 25€. Si prende al furgone o si prenota su Instagram; il sito non vende online. Un furgone che gira un paese diverso ogni giorno in provincia di Bari (Puglia), dal lunedì al sabato ${orario}. ${SUNDAY_NOTE}${chiusure.length ? ` Chiusi ${chiusure.join(" e ")}.` : ""} Azienda italiana di famiglia, da oltre 70 anni sui mercati.
+> Negozio di abbigliamento uomo su furgone, ai mercati settimanali. Capi nuovi (felpe, maglie, cardigan, jeans, pantaloni, camicie) a prezzi da mercato, dai 25€. Si prende al furgone o si prenota su Instagram; il sito non vende online. Un furgone che gira un paese diverso ogni giorno in provincia di Bari (Puglia), dal lunedì al sabato ${orario}. ${SUNDAY_NOTE}${chiusure.length ? ` Chiusi ${chiusure.join(" e ")}.` : ""} Azienda italiana di famiglia, da oltre 70 anni sui mercati.
 
 Dal sito non si acquista: si compra al furgone, scrivendo su Instagram o dal profilo Vinted. Il sito non spedisce: chi vuole ricevere a casa compra dal profilo Vinted, con la spedizione di Vinted. Tutti i capi sono nuovi e in quantità limitata.
 
@@ -28,7 +28,7 @@ Dal sito non si acquista: si compra al furgone, scrivendo su Instagram o dal pro
 - [Home](${SITE_URL}/): dove siamo oggi e il giro della settimana
 - [Shop](${SITE_URL}/shop/): i capi in vendita, con prezzi, taglie e misure
 - [Dove siamo](${SITE_URL}/dove-siamo/): il paese di oggi, la mappa e il calendario dei mercati
-${MARKETS.map((m) => `- [Mercato di ${nomeComune(m)}](${SITE_URL}/dove-siamo/${m.slug}/): ogni ${m.dayName.toLowerCase()}, ${m.spot}`).join("\n")}
+${MARKETS.map((m) => `- [Abbigliamento uomo a ${nomeComune(m)}](${SITE_URL}/dove-siamo/${m.slug}/): al mercato ogni ${m.dayName.toLowerCase()}, ${m.spot}`).join("\n")}
 - [Chi siamo](${SITE_URL}/chi-siamo/): la famiglia e la storia del banco
 - [Contatti e domande frequenti](${SITE_URL}/contatti/): come comprare, orari, taglie
 
