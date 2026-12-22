@@ -106,13 +106,6 @@ body {
   .pali { height: 22rem; }
 }
 
-/* Lo stand: i capi sono appesi alla sbarra e dondolano quando la si fa scorrere (--dondolo lo scrive lo script) */
-.appeso {
-  transform: rotate(calc(var(--dondolo, 0) * 1deg));
-  transform-origin: 50% 0;
-  transition: transform 0.9s cubic-bezier(0.3, 1.9, 0.5, 0.9);
-}
-
 /* Finestra dei filtri: su telefono sale dal basso */
 .foglio {
   margin: auto auto 0;
