@@ -1,5 +1,6 @@
 import { MARKETS, MARKET_HOURS, mapsUrl } from "@/data/markets";
 import { SPECIAL_STOPS } from "@/data/special-stops";
+import { chiusureDa } from "@/lib/market";
 
 // Sito statico (GitHub Pages): il file si genera una volta in fase di build.
 export const dynamic = "force-static";
@@ -55,6 +56,10 @@ export function GET() {
       `DTSTART;TZID=Europe/Rome:${ymd(start)}T${hhmmss(MARKET_HOURS.start)}`,
       `DTEND;TZID=Europe/Rome:${ymd(start)}T${hhmmss(MARKET_HOURS.end)}`,
       `RRULE:FREQ=WEEKLY;BYDAY=${DAY_CODE[m.day]}`,
+      // giorni di festa: quella settimana l'evento salta
+      ...chiusureDa(start, m).map(
+        (c) => `EXDATE;TZID=Europe/Rome:${c.date.replaceAll("-", "")}T${hhmmss(MARKET_HOURS.start)}`,
+      ),
       `SUMMARY:${esc(`Il furgone a ${m.town}`)}`,
       `LOCATION:${esc(`${m.spot}, ${m.town}`)}`,
       `GEO:${m.lat};${m.lng}`,

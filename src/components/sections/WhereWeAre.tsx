@@ -9,9 +9,9 @@ import { MARKETS, SUNDAY_NOTE, mapsUrl } from "@/data/markets";
 import { SPECIAL_STOPS } from "@/data/special-stops";
 import { asset } from "@/lib/asset";
 import { downloadCalendarImage } from "@/lib/calendarImage";
-import { marketForDate } from "@/lib/market";
+import { chiusureDa, giornoLeggibile, marketForDate } from "@/lib/market";
 import { useToday } from "@/lib/useToday";
-import { statusLabel, useTodayStop } from "@/components/sections/TodayBanner";
+import { statusLabel, testoSenzaPaese, useTodayStop } from "@/components/sections/TodayBanner";
 
 const MarketMap = dynamic(() => import("@/components/map/MarketMap"), {
   ssr: false,
@@ -61,6 +61,8 @@ export function WhereWeAre() {
 
   const upcoming = today ? SPECIAL_STOPS.filter((s) => s.date >= toIso(today)) : [];
 
+  const chiusure = today ? chiusureDa(today) : [];
+
   return (
     <div>
       <div className="rounded-tag bg-oro p-5 text-tinta">
@@ -76,12 +78,16 @@ export function WhereWeAre() {
           {today
             ? todayMarket
               ? `${chiuso ? "Eravamo" : "Siamo"} a ${todayMarket.town}`
-              : "Domenica: tappa speciale"
+              : testoSenzaPaese(stop?.closure)
             : "Dove siamo oggi"}
         </p>
         {todayMarket && <p className="mt-1 font-semibold">{todayMarket.spot}</p>}
         {today && !todayMarket && (
-          <p className="mt-1 font-semibold">La tappa è su Instagram. Ti aspettiamo al furgone.</p>
+          <p className="mt-1 font-semibold">
+            {stop?.closure
+              ? `Oggi il furgone è fermo. Ci vediamo ${stop.next.quando} a ${stop.next.town}.`
+              : "La tappa è su Instagram. Ti aspettiamo al furgone."}
+          </p>
         )}
         {todayMarket && !chiuso && (
           <a
@@ -103,6 +109,12 @@ export function WhereWeAre() {
             </li>
           ))}
         </ul>
+      )}
+
+      {chiusure.length > 0 && (
+        <p className="mt-4 rounded-tag border-2 border-oro p-3 text-sm font-semibold">
+          Giorni di chiusura: {chiusure.map((c) => `${giornoLeggibile(c.date)} (${c.reason})`).join(", ")}.
+        </p>
       )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

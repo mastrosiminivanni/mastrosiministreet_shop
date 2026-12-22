@@ -9,7 +9,7 @@ import {
   type Market,
 } from "@/data/markets";
 import { SPECIAL_STOPS } from "@/data/special-stops";
-import { marketForDate, nextMarket, romeNow, statusAt } from "@/lib/market";
+import { chiusuraDel, marketForDate, nextMarket, romeNow, statusAt } from "@/lib/market";
 
 /**
  * Strumenti per gli agenti (WebMCP): funzioni di sola lettura sui dati pubblici del sito.
@@ -74,6 +74,16 @@ export function oggi(now: Date = romeNow()) {
       spot: speciale.spot ?? null,
       status: statoTesto,
       note: speciale.note ?? null,
+      next_market: mercato(prossimo),
+    };
+  }
+  const chiusura = chiusuraDel(now);
+  if (chiusura) {
+    return {
+      date: iso(now),
+      type: "closed",
+      town: null,
+      status: `Oggi chiusi: ${chiusura.reason}`,
       next_market: mercato(prossimo),
     };
   }

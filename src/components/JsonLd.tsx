@@ -1,6 +1,7 @@
 import { AZIENDA, dato } from "@/data/azienda";
 import { INSTAGRAM_URL, MARKETS, PROVINCIA, VINTED_URL, nomeComune } from "@/data/markets";
 import { MARKET_HOURS } from "@/data/markets";
+import { chiusureDa, chiusurePerGoogle, romeNow } from "@/lib/market";
 import { NEGOZIO_ID, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/site";
 
 const CENTRO = MARKETS.find((m) => m.slug === "castellana-grotte")!;
@@ -11,6 +12,7 @@ const GIORNI = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
 export function JsonLd() {
   const email = dato(AZIENDA.email);
   const legalName = dato(AZIENDA.ragioneSociale);
+  const chiusure = chiusureDa(romeNow());
   const vatID = dato(AZIENDA.partitaIva);
   const sito = {
     "@context": "https://schema.org",
@@ -51,6 +53,7 @@ export function JsonLd() {
       opens: MARKET_HOURS.start,
       closes: MARKET_HOURS.end,
     })),
+    ...(chiusure.length > 0 && { specialOpeningHoursSpecification: chiusurePerGoogle(chiusure) }),
     ...(legalName && { legalName }),
     ...(vatID && { vatID: `IT${vatID}` }),
     ...(email && { email }),
