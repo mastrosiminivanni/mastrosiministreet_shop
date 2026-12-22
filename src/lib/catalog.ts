@@ -42,7 +42,14 @@ function daRiga(r: Riga): Product {
     slug: r.slug,
     title: r.title,
     description:
-      r.description?.trim() || descrizioneAuto({ title: r.title, price: r.price, sizes, tutteLeTaglie }),
+      r.description?.trim() || descrizioneAuto({
+        title: r.title,
+        price: r.price,
+        sizes,
+        tutteLeTaglie,
+        stock: r.status === "sold" ? 0 : r.stock,
+        initialStock: r.initial_stock ?? undefined,
+      }),
     category: (CATEGORIE as string[]).includes(r.category ?? "")
       ? (r.category as Category)
       : "altro",

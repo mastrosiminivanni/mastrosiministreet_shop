@@ -15,7 +15,7 @@ export function Hero() {
             <TodayPill />
           </div>
           <h1 className="titolo mt-3 text-[clamp(2.4rem,11vw,4.5rem)] lg:text-6xl">
-            Mastrosimini
+            Mastrosimini{" "}
             <span className="block text-oro">Street Shop</span>
           </h1>
           <p className="mt-3 max-w-sm text-base font-medium text-bianco/90 md:mt-4">

@@ -6,9 +6,9 @@ import { SITE_NAME, SITE_URL } from "@/data/site";
 import { getProducts } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Abbigliamento uomo nuovo: felpe, jeans, maglie e camicie",
+  title: { absolute: "Abbigliamento uomo nuovo: felpe, jeans, maglie e camicie" },
   description:
-    "I capi nel furgone di Mastrosimini Street Shop: felpe, jeans, pantaloni, maglie e camicie da uomo, nuovi, dai 25€. Li trovi ai mercati della settimana o li prenoti su Instagram.",
+    "Felpe, jeans, pantaloni, maglie e camicie da uomo, nuovi, dai 25€. Li trovi al furgone nei mercati in provincia di Bari o li prenoti su Instagram.",
 };
 
 export default async function ShopPage() {
@@ -37,8 +37,8 @@ export default async function ShopPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(elenco) }} />
       <h1 className="titolo text-4xl sm:text-6xl">Cosa c&apos;è nel furgone</h1>
       <p className="mt-2 max-w-2xl text-bianco/80">
-        Felpe, jeans, pantaloni, maglie e camicie da uomo, tutti nuovi. Ogni capo è un pezzo unico: quando lo
-        trovi, è tuo. Domani chissà. Passa al furgone nei{" "}
+        Felpe, jeans, pantaloni, maglie e camicie da uomo, tutti nuovi. Molti sono pezzi unici: quando trovi
+        quello giusto, è tuo. Domani chissà. Passa al furgone nei{" "}
         <Link href="/dove-siamo/" className="font-semibold text-oro underline underline-offset-4">
           mercati della settimana
         </Link>{" "}

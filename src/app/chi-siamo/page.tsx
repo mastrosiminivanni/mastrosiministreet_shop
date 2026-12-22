@@ -9,7 +9,7 @@ import { CTA_INSTAGRAM, INSTAGRAM_DM_URL } from "@/data/markets";
 export const metadata: Metadata = {
   title: "Chi siamo",
   description:
-    "Mastrosimini Street Shop: azienda italiana di famiglia, al mercato da più di 70 anni. Da nonno Giovanni a papà Gianfranco e Vanni, un mercato diverso ogni giorno.",
+    "Mastrosimini Street Shop: azienda italiana di famiglia, al mercato da più di 70 anni. Da nonno Giovanni a papà Gianfranco e Vanni.",
 };
 
 /**

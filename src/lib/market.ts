@@ -33,3 +33,12 @@ export function statusAt(now: Date, start: string, end: string): Status {
   const t = now.getHours() * 60 + now.getMinutes();
   return t < minutes(start) ? "prima" : t < minutes(end) ? "aperto" : "chiuso";
 }
+
+/** Chilometri in linea d'aria tra due mercati (formula dell'emisenoverso). Si arrotonda solo quando si scrive. */
+export function kmTra(a: Pick<Market, "lat" | "lng">, b: Pick<Market, "lat" | "lng">): number {
+  const r = (g: number) => (g * Math.PI) / 180;
+  const h =
+    Math.sin(r(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}

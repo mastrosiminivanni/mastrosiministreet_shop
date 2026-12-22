@@ -106,7 +106,7 @@ export const giroSettimana = () => ({
 export const comeComprare = () => ({
   online_checkout: false,
   summary:
-    "Dal sito non si acquista: si compra al furgone, scrivendo su Instagram o dal profilo Vinted.",
+    "Dal sito non si acquista: si compra al furgone, scrivendo su Instagram o dal profilo Vinted. Il sito non spedisce: per ricevere a casa si compra da Vinted.",
   ways: [
     {
       type: "in_person",

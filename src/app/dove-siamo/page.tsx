@@ -4,8 +4,8 @@ import { MARKETS, MARKET_HOURS, PROVINCIA, nomeComune } from "@/data/markets";
 import { WhereWeAre } from "@/components/sections/WhereWeAre";
 
 export const metadata: Metadata = {
-  title: "Dove siamo: i mercati della settimana in provincia di Bari",
-  description: `Dove trovare il furgone di Mastrosimini Street Shop in provincia di Bari: ${MARKETS.map((m) => `${m.dayName.toLowerCase()} ${nomeComune(m)}`).join(", ")}, dalle ${MARKET_HOURS.from} alle ${MARKET_HOURS.to}. Calendario, mappa e indicazioni.`,
+  title: { absolute: "Mercati settimanali in provincia di Bari: dove siamo oggi" },
+  description: `Il furgone di abbigliamento uomo, dalle ${MARKET_HOURS.from} alle ${MARKET_HOURS.to}: ${MARKETS.map((m) => `${m.dayName.slice(0, 3).toLowerCase()} ${m.town}`).join(", ")}.`,
 };
 
 export default function DoveSiamoPage() {

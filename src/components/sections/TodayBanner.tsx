@@ -165,7 +165,7 @@ export function TodayBanner() {
           {MARKETS.map((m, i) => (
             <li key={m.slug}>
               <Link
-                href={`/dove-siamo`}
+                href={`/dove-siamo/${m.slug}/`}
                 aria-current={i === todayIdx ? "date" : undefined}
                 className={clsx(
                   "block rounded-tag border-2 px-2 py-2 text-center",
