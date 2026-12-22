@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 
 /**
  * Una sola foto: Vanni e Gianfranco dietro il banco.
- * Per metterla basta copiare il file in public/foto/ con il nome "banco" (banco.jpg, banco.jpeg, banco.png o banco.webp).
+ * Per metterla basta copiare il file in public/foto/ con il nome "banco" (banco.webp, banco.jpg, banco.jpeg o banco.png: vale il primo che c'è).
  */
 function fotoBanco() {
-  for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+  for (const ext of ["webp", "jpg", "jpeg", "png"]) {
     if (existsSync(join(process.cwd(), "public", "foto", `banco.${ext}`)))
       return `/foto/banco.${ext}`;
   }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CLARITY_ID, GA_ID, HA_STATISTICHE } from "@/data/site";
 
 type Scelta = "granted" | "denied" | null;
@@ -47,11 +47,41 @@ function useScelta(): Scelta | "ssr" {
   return useSyncExternalStore<Scelta | "ssr">(subscribe, leggi, () => "ssr");
 }
 
+type StatoStatistiche = { scelta: Scelta | "ssr"; inAdmin: boolean; pronta: boolean };
+
+/** Quanto aspettare dopo il caricamento della pagina prima di avviare le statistiche, se nessuno tocca nulla. */
+const ATTESA_STATISTICHE_MS = 4000;
+const GESTI = ["pointerdown", "touchstart", "keydown", "wheel", "scroll"] as const;
+
+/**
+ * Diventa true al primo gesto o qualche secondo dopo il caricamento: prima viene la pagina, poi gli script di statistica,
+ * che altrimenti rallentano l'apertura a chi ha accettato i cookie.
+ */
+function usePaginaPronta(): boolean {
+  const [pronta, setPronta] = useState(false);
+  useEffect(() => {
+    let timer: number | undefined;
+    const parti = () => setPronta(true);
+    const dopoCaricamento = () => {
+      timer = window.setTimeout(parti, ATTESA_STATISTICHE_MS);
+    };
+    if (document.readyState === "complete") dopoCaricamento();
+    else window.addEventListener("load", dopoCaricamento, { once: true });
+    for (const g of GESTI) window.addEventListener(g, parti, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", dopoCaricamento);
+      for (const g of GESTI) window.removeEventListener(g, parti);
+    };
+  }, []);
+  return pronta;
+}
+
 /**
  * Carica Microsoft Clarity solo dopo il consenso; se il consenso viene revocato lo spegne e cancella i cookie.
  * Nell'area riservata (/admin) non si carica mai, nemmeno con il consenso, e se era già attivo viene fermato.
  */
-function Clarity({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boolean }) {
+function Clarity({ scelta, inAdmin, pronta }: StatoStatistiche) {
   useEffect(() => {
     if (!CLARITY_ID) return;
     if (inAdmin) {
@@ -62,6 +92,7 @@ function Clarity({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boolean
       return;
     }
     if (scelta === "granted") {
+      if (!pronta) return;
       if (!window.clarity) {
         const c = function (...args: unknown[]) {
           (c.q = c.q ?? []).push(args);
@@ -76,7 +107,7 @@ function Clarity({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boolean
     } else if (scelta === "denied" && window.clarity) {
       window.clarity("consent", false);
     }
-  }, [scelta, inAdmin]);
+  }, [scelta, inAdmin, pronta]);
   return null;
 }
 
@@ -84,7 +115,7 @@ function Clarity({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boolean
  * Carica Google Analytics solo dopo il consenso. Prima della scelta (e se rifiuti) lo spazio di memoria resta "denied".
  * Se il consenso viene revocato torna "denied" e smette di misurare. Mai nell'area /admin.
  */
-function Analytics({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boolean }) {
+function Analytics({ scelta, inAdmin, pronta }: StatoStatistiche) {
   useEffect(() => {
     if (!GA_ID) return;
     if (inAdmin) {
@@ -92,6 +123,7 @@ function Analytics({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boole
       return;
     }
     if (scelta === "granted") {
+      if (!pronta) return;
       if (!window.gtag) {
         window.dataLayer = window.dataLayer ?? [];
         window.gtag = function (...args: unknown[]) {
@@ -114,7 +146,7 @@ function Analytics({ scelta, inAdmin }: { scelta: Scelta | "ssr"; inAdmin: boole
     } else if (scelta === "denied" && window.gtag) {
       window.gtag("consent", "update", { analytics_storage: "denied" });
     }
-  }, [scelta, inAdmin]);
+  }, [scelta, inAdmin, pronta]);
   return null;
 }
 
@@ -125,11 +157,12 @@ const bottone =
 export function CookieBanner() {
   const scelta = useScelta();
   const inAdmin = usePathname().startsWith("/admin");
+  const pronta = usePaginaPronta();
   if (!HA_STATISTICHE) return null;
   return (
     <>
-      <Clarity scelta={scelta} inAdmin={inAdmin} />
-      <Analytics scelta={scelta} inAdmin={inAdmin} />
+      <Clarity scelta={scelta} inAdmin={inAdmin} pronta={pronta} />
+      <Analytics scelta={scelta} inAdmin={inAdmin} pronta={pronta} />
       {scelta === null && !inAdmin && (
         <div
           role="dialog"

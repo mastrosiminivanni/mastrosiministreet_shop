@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { asset } from "@/lib/asset";
 import { creaStore } from "@/lib/admin/store";
 import type { AdminProduct } from "@/lib/admin/types";
-import { getSupabase, supabaseConfigurato } from "@/lib/supabase";
+import { supabaseConfigurato } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase-client";
 import { ElencoCapi } from "./ElencoCapi";
 import { ImpostazioniSito } from "./ImpostazioniSito";
 import { NuovoCapoForm } from "./NuovoCapoForm";
