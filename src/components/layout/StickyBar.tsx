@@ -25,7 +25,7 @@ export function StickyBar() {
   const stop = useTodayStop();
   const pathname = usePathname();
   // Nel pannello riservato la barra coprirebbe il modulo; nella scheda di un capo c'è la sua, con prezzo e "Tienilo da parte".
-  if (pathname.startsWith("/admin") || /^\/shop\/[^/]+/.test(pathname)) return null;
+  if (/^\/(admin|banco|tessera)(\/|$)/.test(pathname) || /^\/shop\/[^/]+/.test(pathname)) return null;
   const [sopra, sotto] = testo(stop);
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-nero/95 backdrop-blur md:hidden">

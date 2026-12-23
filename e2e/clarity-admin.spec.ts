@@ -10,13 +10,14 @@ async function contaClarity(context: import("@playwright/test").BrowserContext) 
 }
 
 test.describe("Clarity e area riservata", () => {
-  test("con consenso concesso non parte su /admin", async ({ page, context }) => {
-    const richieste = await contaClarity(context);
-    await page.addInitScript(() => localStorage.setItem("ms-consent", "granted"));
-    await page.goto("/admin");
-    await page.waitForTimeout(2000);
-    expect(richieste).toEqual([]);
-  });
+  for (const pagina of ["/admin", "/banco", "/tessera"])
+    test(`con consenso concesso non parte su ${pagina}`, async ({ page, context }) => {
+      const richieste = await contaClarity(context);
+      await page.addInitScript(() => localStorage.setItem("ms-consent", "granted"));
+      await page.goto(pagina);
+      await page.waitForTimeout(2000);
+      expect(richieste).toEqual([]);
+    });
 
   test("con consenso concesso parte sulle altre pagine", async ({ page, context }) => {
     const richieste = await contaClarity(context);

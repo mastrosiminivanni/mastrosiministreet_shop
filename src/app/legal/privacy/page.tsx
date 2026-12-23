@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <LegalPage titolo="Informativa sulla privacy" aggiornato="6 ottobre 2026">
+    <LegalPage titolo="Informativa sulla privacy" aggiornato="23 dicembre 2026">
       <p>
         Questa informativa spiega quali dati personali tratta questo sito e perché, ai sensi del
         Regolamento UE 2016/679 (GDPR).
@@ -57,11 +57,16 @@ export default function Privacy() {
           momento i tuoi dati sono trattati da Vinted secondo la sua informativa. Il sito non invia
           a Vinted alcun dato su di te.
         </li>
+        <li>
+          <strong>Tessera delle toppe.</strong> Se usi la tessera, registriamo un codice a caso e, per
+          ogni toppa e omaggio, il giorno, l&apos;ora e il paese. Non chiediamo nome, email o telefono.
+          Il codice resta salvato anche nel tuo browser, solo per riaprire la tessera.
+        </li>
       </ul>
       <p>
-        Il sito pubblico non ha moduli né pagamenti per chi lo visita: non raccogliamo altri dati
-        dei visitatori. Esiste un&apos;area riservata al titolare, usata solo per caricare e gestire
-        i capi: per entrare si usa un servizio di autenticazione (Supabase) che tratta soltanto
+        Il sito pubblico non ha pagamenti né altri moduli per chi lo visita: non raccogliamo altri
+        dati dei visitatori. Esiste un&apos;area riservata al titolare, usata solo per gestire i capi
+        e le tessere: per entrare si usa un servizio di autenticazione (Supabase) che tratta soltanto
         l&apos;email e i dati di accesso del titolare.
       </p>
 
@@ -77,6 +82,10 @@ export default function Privacy() {
           Rispondere ai messaggi che ci mandi: misure precontrattuali su tua richiesta (art. 6.1.b).
         </li>
         <li>
+          Tenere la tessera e consegnare l&apos;omaggio: esecuzione di quanto chiedi usandola (art.
+          6.1.b).
+        </li>
+        <li>
           Accesso all&apos;area riservata del titolare: esecuzione dell&apos;attività svolta dal
           titolare stesso (legittimo interesse, art. 6.1.f).
         </li>
@@ -85,7 +94,8 @@ export default function Privacy() {
       <h2>Per quanto tempo</h2>
       <p>
         I dati di navigazione restano per il tempo tecnico stabilito dal servizio di hosting. I
-        messaggi su Instagram, finché serve a rispondere. Per Clarity e Google Analytics valgono i
+        messaggi su Instagram, finché serve a rispondere. La
+        tessera, finché la usi: per cancellarla prima basta scriverci il codice. Per Clarity e Google Analytics valgono i
         tempi indicati nelle informative di Microsoft e Google.
       </p>
 
@@ -93,7 +103,7 @@ export default function Privacy() {
       <p>
         Con i fornitori che rendono possibile il sito: l&apos;hosting (GitHub),{" "}
         {CLARITY_ID ? "Microsoft per le statistiche, " : ""}{GA_ID ? "Google per le statistiche, " : ""}OpenStreetMap per le mappe, Supabase per
-        l&apos;archivio delle foto dei capi e per l&apos;accesso all&apos;area riservata, e Meta per
+        l&apos;archivio dei capi e delle tessere e per l&apos;accesso all&apos;area riservata, e Meta per
         Instagram. Alcuni hanno sede negli Stati Uniti e trattano i dati con le garanzie previste
         dalla normativa (per esempio il Data Privacy Framework UE-USA). Non vendiamo dati a nessuno.
       </p>
