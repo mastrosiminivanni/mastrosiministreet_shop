@@ -31,6 +31,22 @@ Altri comandi: `npm run lint`, `npm run build`, `npm test` (logica orari), `npm 
 | Testi di Chi siamo, Contatti/FAQ, Privacy, Cookie | `src/app/chi-siamo`, `src/app/contatti`, `src/app/legal/*` |
 | Foto "Vanni e Gianfranco" in Chi siamo | copia il file in `public/foto/` chiamandolo `banco.jpg` (o `.png`, `.webp`) |
 
+## Tessera delle toppe
+
+Un acquisto = una toppa ricamata del paese; a tessera piena c'è un omaggio. Niente registrazione: la tessera è un codice (`MSS-K7P4QX`).
+
+| Pagina | Per chi | Cosa fa |
+| --- | --- | --- |
+| `/banco/` | telefono del banco (login del pannello) | un pulsante: crea un QR che vale una volta e per 2 minuti, poi dice com'è andata e se c'è un omaggio da dare |
+| `/tessera/` | chi compra | si apre dal QR, cuce la toppa, si riapre con il link o con il codice |
+| `/admin/` → Tessere | Vanni | elenco, toppe per paese, annullare una toppa, quante toppe servono e che omaggio |
+
+- **Prima volta**: su Supabase va eseguito `supabase/tessera.sql` (SQL Editor → New query → Run). Le regole contro i furbi stanno lì, non nel telefono di chi compra.
+- **Provarla senza toccare l'archivio**: `/banco/?prova` e `/tessera/?prova` nello stesso browser.
+- **Sul telefono del banco**: apri `/banco/`, entra una volta e aggiungi la pagina alla schermata Home. L'email va aggiunta alla tabella `admins`.
+- **Disegni delle toppe**: `src/lib/tessera/toppe.ts` (tracciati SVG); `ricamo.ts` li trasforma in punti di filo. Nelle tappe speciali fuori dai sei paesi si usa il furgone.
+- Le pagine sono `noindex` e non sono nel menu; statistiche e banner cookie lì non partono.
+
 ## Cookie e statistiche
 
 Solo **Microsoft Clarity**, caricato **dopo il consenso** dal banner (Accetta e Rifiuta alla pari). Senza consenso non parte nessuna richiesta.

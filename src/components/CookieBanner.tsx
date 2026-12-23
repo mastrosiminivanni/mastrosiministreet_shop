@@ -79,7 +79,7 @@ function usePaginaPronta(): boolean {
 
 /**
  * Carica Microsoft Clarity solo dopo il consenso; se il consenso viene revocato lo spegne e cancella i cookie.
- * Nell'area riservata (/admin) non si carica mai, nemmeno con il consenso, e se era già attivo viene fermato.
+ * Nelle pagine riservate (/admin, /banco) e nella tessera non si carica mai, nemmeno con il consenso, e se era già attivo viene fermato.
  */
 function Clarity({ scelta, inAdmin, pronta }: StatoStatistiche) {
   useEffect(() => {
@@ -156,7 +156,8 @@ const bottone =
 /** Banner cookie: compare solo se c'è uno strumento di statistiche e finché non hai scelto. Accetta e Rifiuta sono alla pari. */
 export function CookieBanner() {
   const scelta = useScelta();
-  const inAdmin = usePathname().startsWith("/admin");
+  // anche nella tessera e al banco: lì ci sono i codici dei clienti
+  const inAdmin = /^\/(admin|banco|tessera)(\/|$)/.test(usePathname());
   const pronta = usePaginaPronta();
   if (!HA_STATISTICHE) return null;
   return (
